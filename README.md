@@ -1,5 +1,7 @@
 # KiteDB
 
+***NOT COMPLETE DO NOT USE***
+
 A fast, small, simple, scalable document-oriented database for NodeJS.
 
 ## Features
