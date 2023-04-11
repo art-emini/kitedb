@@ -1,0 +1,21 @@
+###
+
+POST http://localhost:8080/signup HTTP/1.1
+content-type: application/json
+
+{
+    "username": "art",
+    "password": "mypassword123"
+}
+
+###
+
+POST http://localhost:8080/login HTTP/1.1
+content-type: application/json
+
+{
+    "username": "art",
+    "password": "mypassword123"
+}
+
+###

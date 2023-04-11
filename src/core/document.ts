@@ -1,0 +1,433 @@
+import { join } from 'path';
+import { writeFile, readdir } from 'fs/promises';
+import { serialize } from 'v8';
+
+import { KiteTypes } from '..';
+import Shard from './shard';
+import fileDirExists from '../utils/fileDirExists';
+import Debugger from './misc/debugger';
+
+export default class Document<t> {
+  public shards: Shard<t>[] = [];
+
+  constructor(
+    public readonly name: string,
+    public readonly path: string,
+    public readonly databaseOptions: KiteTypes.Database.Options
+  ) {}
+
+  // creates shards from already existing .kite files apart of the document, called in Collection.document()
+  public async load() {
+    const files = await readdir(this.path);
+
+    for await (const file of files) {
+      await this.shard(file, true);
+    }
+  }
+
+  public async autoShard() {
+    if (!this.databaseOptions?.autoSharding?.enabled) {
+      return;
+    }
+
+    if (this.databaseOptions.autoSharding.maxShardSize) {
+      for await (const shard of this.shards) {
+        if (shard.capped) {
+          continue;
+        }
+
+        if (
+          shard.writer.size >= this.databaseOptions.autoSharding.maxShardSize
+        ) {
+          shard.capped = true;
+          this.shard(undefined, undefined, true);
+        } else {
+          shard.capped = false;
+        }
+      }
+    }
+
+    if (this.databaseOptions.autoSharding.maxShardSizeMB) {
+      for await (const shard of this.shards) {
+        if (shard.capped) {
+          continue;
+        }
+
+        if (
+          shard.writer.sizeMB >=
+          this.databaseOptions.autoSharding.maxShardSizeMB
+        ) {
+          shard.capped = true;
+          this.shard(undefined, undefined, true);
+        } else {
+          shard.capped = false;
+        }
+      }
+    }
+  }
+
+  public async shard(
+    preexistingName?: string,
+    __isLoad = false,
+    __auto = false
+  ): Promise<Shard<t>> {
+    const num = this.shards.length;
+    const path = join(this.path, preexistingName || `shard-${num}.kite`);
+
+    // first: create file if does not already exist
+    if (!(await fileDirExists(path)) && !__isLoad) {
+      await writeFile(path, serialize({})); // write blank serialized data
+    }
+
+    const shard = new Shard<t>(num, path, this.databaseOptions);
+    this.shards.push(shard);
+
+    if (this.databaseOptions.debugging?.logs && !__auto) {
+      Debugger.log(
+        'Document.shard',
+        `Created and Added Shard "${num}" to Document "${this.name}".`
+      );
+    } else if (this.databaseOptions.debugging?.logs && __auto) {
+      Debugger.log(
+        'Document.autoShard -> shard',
+        `Auto Created and Added Shard "${num}" to Document "${this.name}".`
+      );
+    }
+
+    return shard;
+  }
+
+  public async getShardByNum(num: number): Promise<Shard<t> | null> {
+    return this.shards.find((shard) => shard.num === num) || null;
+  }
+
+  public async getShardByKey(dataKey: string): Promise<Shard<t> | null> {
+    for await (const shard of this.shards) {
+      if (await shard.writer.hasKey(dataKey)) {
+        return shard;
+      } else {
+        continue;
+      }
+    }
+
+    return null;
+  }
+
+  public async getSmallestShard(): Promise<Shard<t>> {
+    const sortedShards = await this.getShardsAscendingSize();
+
+    const smallestShard = sortedShards[0];
+    return smallestShard;
+  }
+
+  public async getBiggestShard(): Promise<Shard<t>> {
+    const sortedShards = await this.getShardsAscendingSize();
+
+    const biggestShard = sortedShards[sortedShards.length - 1]; // last shard
+    return biggestShard;
+  }
+
+  public async getShardsAscendingSize(): Promise<Shard<t>[]> {
+    const sortedShards = this.shards.sort((a, b) => {
+      const aSize = a.writer.size;
+      const bSize = b.writer.size;
+
+      return aSize - bSize;
+    });
+
+    return sortedShards;
+  }
+
+  // methods
+
+  public async add(key: string, value: t): Promise<boolean> {
+    // autoShard
+    await this.autoShard();
+
+    // first check if key exists in any shard
+    const exists = await this.getShardByKey(key); // this calls Shard.writer.read
+
+    if (exists) {
+      if (this.databaseOptions.debugging?.errors) {
+        Debugger.error(
+          'Document.add',
+          `Cannot add to Document "${this.name}" with key "${key}" as it already exists.`
+        );
+      }
+      return false; // if it exists already return false as it fails
+    }
+    // ... does not exist in any shard
+
+    // get smallest shard
+    const shard = await this.getSmallestShard();
+
+    // add to smallest shard
+    shard.writer.data[key] = value;
+
+    // write shard
+    await shard.writer.write();
+
+    if (this.databaseOptions.debugging?.logs) {
+      Debugger.log(
+        'Document.add',
+        `Added data to Document "${this.name}"'s Shard "${shard.num}".`
+      );
+    }
+
+    return true;
+  }
+
+  public async addMany(
+    items: { key: string; value: t }[]
+  ): Promise<{ key: string; success: boolean }[]> {
+    const results: { key: string; success: boolean }[] = [];
+
+    for await (const item of items) {
+      const success = await this.add(item.key, item.value);
+      results.push({ key: item.key, success });
+    }
+
+    if (this.databaseOptions.debugging?.logs) {
+      Debugger.log(
+        'Document.addMany',
+        `Added many data to Document "${this.name}".`
+      );
+    }
+
+    return results;
+  }
+
+  public async remove(key: string): Promise<boolean> {
+    // autoShard
+    await this.autoShard();
+
+    // first check if key exists in any shard
+    const shard = await this.getShardByKey(key); // this calls Shard.writer.read
+
+    if (!shard) {
+      if (this.databaseOptions.debugging?.errors) {
+        Debugger.error(
+          'Document.remove',
+          `Cannot find item to remove item in Document "${this.name}" with key "${key}".`
+        );
+      }
+      return false; // if it does not exist return false as it fails
+    }
+    // ... exists in shard
+
+    // remove from found shard
+    delete shard.writer.data[key];
+
+    // write shard
+    await shard.writer.write();
+
+    if (this.databaseOptions.debugging?.logs) {
+      Debugger.log(
+        'Document.remove',
+        `Removed data from Document "${this.name}"'s Shard "${shard.num}".`
+      );
+    }
+
+    return true;
+  }
+
+  public async removeMany(
+    keys: string[]
+  ): Promise<{ key: string; success: boolean }[]> {
+    const results: { key: string; success: boolean }[] = [];
+
+    for await (const key of keys) {
+      const success = await this.remove(key);
+      results.push({ key: key, success });
+    }
+
+    if (this.databaseOptions.debugging?.logs) {
+      Debugger.log(
+        'Document.removeMany',
+        `Removed many data from Document "${this.name}".`
+      );
+    }
+
+    return results;
+  }
+
+  public async modify(key: string, newValue: t): Promise<boolean> {
+    // autoShard
+    await this.autoShard();
+
+    // first check if key exists in any shard
+    const shard = await this.getShardByKey(key); // this calls Shard.writer.read
+
+    if (!shard) {
+      if (this.databaseOptions.debugging?.errors) {
+        Debugger.error(
+          'Document.modify',
+          `Cannot find item to modify item in Document "${this.name}" with key "${key}".`
+        );
+      }
+      return false; // if it does not exist return false as it fails
+    }
+    // ... exists in shard
+
+    // modify to shard
+    shard.writer.data[key] = newValue;
+
+    // write shard
+    await shard.writer.write();
+
+    if (this.databaseOptions.debugging?.logs) {
+      Debugger.log(
+        'Document.modify',
+        `Modified data in Document "${this.name}"'s Shard "${shard.num}".`
+      );
+    }
+
+    return true;
+  }
+
+  public async modifyMany(
+    items: { key: string; newValue: t }[]
+  ): Promise<{ key: string; success: boolean }[]> {
+    const results: { key: string; success: boolean }[] = [];
+
+    for await (const item of items) {
+      const success = await this.modify(item.key, item.newValue);
+      results.push({ key: item.key, success });
+    }
+
+    return results;
+  }
+
+  public async rename(oldKey: string, newKey: string): Promise<boolean> {
+    // autoShard
+    await this.autoShard();
+
+    // first check if key exists in any shard
+    const shard = await this.getShardByKey(oldKey); // this calls Shard.writer.read
+
+    if (!shard) {
+      if (this.databaseOptions.debugging?.errors) {
+        Debugger.error(
+          'Document.rename',
+          `Cannot find key to rename key in Document "${this.name}" with key "${oldKey}".`
+        );
+      }
+      return false; // if it does not exist return false as it fails
+    }
+    // ... exists in  shard
+
+    // rename to shard
+    delete Object.assign(shard.writer.data, {
+      [newKey]: shard.writer.data[oldKey],
+    })[oldKey];
+
+    // write shard
+    await shard.writer.write();
+
+    if (this.databaseOptions.debugging?.logs) {
+      Debugger.log(
+        'Document.rename',
+        `Renamed key in Document "${this.name}"'s Shard "${shard.num}".`
+      );
+    }
+
+    return true;
+  }
+
+  public async keyExists(key: string): Promise<boolean> {
+    // first check if key exists in any shard
+    const shard = await this.getShardByKey(key); // this calls Shard.writer.read
+
+    if (!shard) {
+      return false; // if it does not exist return false as it fails
+    }
+    // ... exists in shard
+
+    if (this.databaseOptions.debugging?.logs) {
+      Debugger.log(
+        'Document.keyExists',
+        `Key "${key}" exists in Document "${this.name}"'s Shard "${shard.num}".`
+      );
+    }
+
+    return true;
+  }
+
+  public async find(key: string): Promise<t | false> {
+    // first check if key exists in any shard
+    const shard = await this.getShardByKey(key); // this calls Shard.writer.read
+
+    if (!shard) {
+      if (this.databaseOptions.debugging?.errors) {
+        Debugger.error(
+          'Document.find',
+          `Cannot find key in Document "${this.name}" with key "${key}".`
+        );
+      }
+
+      return false; // if it does not exist return false as it fails
+    }
+    // ... exists in shard
+
+    const item: t | false = shard.writer.data[key] || false;
+
+    if (this.databaseOptions.debugging?.logs) {
+      Debugger.log(
+        'Document.find',
+        `Found item in Document "${this.name}"'s Shard "${shard.num}".`
+      );
+    }
+
+    return item;
+  }
+
+  public async findMany(
+    keys: string[]
+  ): Promise<({ key: string; value: t } | false)[]> {
+    const results: ({ key: string; value: t } | false)[] = [];
+
+    for await (const key of keys) {
+      const success: false | t = await this.find(key);
+      if (success) {
+        results.push({ key: key, value: success });
+      } else {
+        results.push(false);
+      }
+    }
+
+    if (this.databaseOptions.debugging?.logs) {
+      Debugger.log(
+        'Document.findMany',
+        `Found many items in Document "${this.name}".`
+      );
+    }
+
+    return results;
+  }
+
+  // loops thru every piece of data in every shard
+  public async each(
+    cb: (
+      item: { key: string; value: t },
+      shard: {
+        num: number;
+        path: string;
+      }
+    ) => Promise<unknown>
+  ) {
+    for await (const shard of this.shards) {
+      for (const key in shard.writer.data) {
+        if (Object.prototype.hasOwnProperty.call(shard.writer.data, key)) {
+          const value = shard.writer.data[key];
+          await cb(
+            { key, value },
+            {
+              num: shard.num,
+              path: shard.path,
+            }
+          );
+        }
+      }
+    }
+  }
+}

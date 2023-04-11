@@ -1,0 +1,47 @@
+import { serialize, deserialize } from 'v8';
+import { writeFile, readFile, stat } from 'fs/promises';
+import { KiteTypes } from '../..';
+
+export default class Writer<t> {
+  public data: KiteTypes.Database.Schema<t> = {};
+  public size: number;
+  public sizeMB: number;
+
+  constructor(
+    public readonly path: string,
+    public readonly databaseOptions: KiteTypes.Database.Options
+  ) {
+    this.size = 0; // default, size set on read & write
+    this.sizeMB = 0; // default, size set on read & write
+  }
+
+  public async write() {
+    const string = serialize(this.data);
+    await writeFile(this.path, string);
+
+    // update size
+    await this.updateSize();
+  }
+
+  public async read(): Promise<KiteTypes.Database.Schema<t>> {
+    // read
+    const buffer = await readFile(this.path);
+    this.data = deserialize(buffer);
+
+    // update size
+    await this.updateSize();
+
+    return this.data;
+  }
+
+  public async hasKey(key: string): Promise<boolean> {
+    await this.read();
+    return this.data[key] ? true : false;
+  }
+
+  public async updateSize() {
+    const stats = await stat(this.path);
+    this.size = stats.size;
+    this.sizeMB = stats.size / (1024 * 1024);
+  }
+}

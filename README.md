@@ -1,0 +1,57 @@
+# KiteDB
+
+A fast, small, simple, scalable document-oriented database for NodeJS.
+
+## Features
+
+- Fast & Efficient
+- Simple to Use
+  - Quick Setup
+- Document-Oriented
+  - Collection/
+    - Document/
+      - shard-0.kite
+      - shard-1.kite
+      - ...
+- File Sharding
+  - Documents Split into Shards
+  - Auto/Smart Sharding based on Shard Size
+    - Size limit per Shard
+- Scalable
+  - Horizontally Scalable with [PM2](https://pm2.keymetrics.io/) & [Express](https://expressjs.com/)
+  - Horizontally Scalable with File Sharding
+- V8 Serialization/Deserialization
+  - Uses the Fast NodeJS V8 serialize and deserialize tools
+- Debugger
+  - Colorful-logging Tool
+  - Configurable
+- Powerful Efficient Methods
+- Fully Asynchronous
+- Small Package Size
+- Fully Typed
+
+## Examples
+
+- [Simple Scalable PM2 Express Server User Auth](examples/express/index.ts)
+  - Start with `npm run test:express` / `yarn test:express` / `pm2 start examples/express/index.ts -i 5`
+    - PM2 must have typescript integration installed globally
+- [Basic Database & Stress Test](examples/basic/index.ts)
+  - Start with `npm run test:basic` / `yarn test:basic` / `ts-node examples/basic/index.ts`
+
+## Download
+
+### NPM/Yarn
+
+`npm install kitedb` or `yarn add kitedb`
+
+## License
+
+MIT License
+
+Copyright (c) 2023 Bleart Emini
+
+*[full terms](LICENSE)*
+
+## Author
+
+Bleart Emini (ksplatdev)

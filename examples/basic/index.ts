@@ -1,0 +1,95 @@
+import { join } from 'path';
+
+import KiteDB from '../../dist';
+
+interface MySchema {
+  username: string;
+  password: string;
+}
+interface MyOtherSchema {
+  name: string;
+  age: number;
+}
+interface MyStressSchema {
+  x: number;
+  y: number;
+}
+
+const myDB = new KiteDB.Database({
+  root: join(__dirname, './myDB/'),
+
+  autoSharding: {
+    enabled: true,
+    maxShardSize: 25000,
+  },
+
+  debugging: {
+    logs: true,
+    warnings: true,
+    errors: true,
+  },
+});
+
+(async () => {
+  // always load db
+  await myDB.load();
+
+  const myCollection = await myDB.collection('myCollection');
+  const myDocument = await myCollection.document<MySchema>('myDocument');
+
+  const myOtherCollection = await myDB.collection('myOtherCollection');
+  const myOtherDocument = await myOtherCollection.document<MyOtherSchema>(
+    'myOtherCollection'
+  );
+
+  await myDocument.add('bob', {
+    username: 'bob',
+    password: 'password123',
+  });
+  await myOtherDocument.addMany([
+    { key: 'john', value: { name: 'john', age: 55 } },
+    { key: 'joe', value: { name: 'joe', age: 35 } },
+    { key: 'dave', value: { name: 'dave', age: 27 } },
+    { key: 'david', value: { name: 'david', age: 29 } },
+    { key: 'kyle', value: { name: 'kyle', age: 22 } },
+    { key: 'mike', value: { name: 'mike', age: 31 } },
+    { key: 'jeffery', value: { name: 'jeffery', age: 58 } },
+  ]);
+
+  console.log(await myOtherDocument.findMany(['joe', 'dave', 'luke', 'mike']));
+
+  await myOtherDocument.modify('john', { name: 'john doe', age: 65 });
+  await myOtherDocument.rename('john', 'john doe');
+  console.log(await myOtherDocument.findMany(['john', 'john doe']));
+
+  await myOtherDocument.each(async (item, shard) => {
+    console.log(`shard-${shard.num}.kite`, item);
+  });
+
+  // STRESS TEST
+  const stressCollection = await myDB.collection('stressCollection');
+  const stressDocument = await stressCollection.document<MyStressSchema>(
+    'stressTest'
+  );
+
+  const dataSet: { key: string; value: MyStressSchema }[] = Array.from(
+    { length: 1000 },
+    () => {
+      const key = (Math.random() * (999999 - 111) + 111).toString();
+      const value = {
+        x: Math.random() * (999999 - 1) + 1,
+        y: Math.random() * (999999 - 1) + 1,
+      };
+      return {
+        key,
+        value,
+      };
+    }
+  );
+
+  console.time('STRESS TEST TIMER');
+
+  await stressDocument.addMany(dataSet);
+
+  console.timeEnd('STRESS TEST TIMER');
+})();
