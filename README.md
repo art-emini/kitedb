@@ -32,6 +32,8 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
 - Small Package Size
 - Fully Typed
 
+## [Docs](docs/documentation.md)
+
 ## Examples
 
 - [Simple Scalable PM2 Express Server User Auth](examples/express/index.ts)

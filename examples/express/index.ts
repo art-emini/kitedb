@@ -1,3 +1,11 @@
+/* 
+
+Super simple ExpressJS server with basic user auth using Crypto
+
+SCALABLE WITH PM2 https://pm2.keymetrics.io/
+
+*/
+
 import KiteDB from '../../dist';
 import express from 'express';
 import { join } from 'path';

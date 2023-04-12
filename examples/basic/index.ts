@@ -1,3 +1,11 @@
+/* 
+
+Super simple basic db
+
+(not scalable, in order to scale, run KiteDB on a server and scale the server, for more info read the KiteDB Documentation or look at the express example)
+
+*/
+
 import { join } from 'path';
 
 import KiteDB from '../../dist';
