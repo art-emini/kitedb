@@ -21,6 +21,27 @@
   - [x] modifyMany
   - [x] rename
   - [x] each
+- [ ] Express Server for easy scaling
+  - [ ] Secure
+    - [ ] Secret API KEY required for routes
+  - [ ] Router
+    - [ ] Async
+    - [ ] Routes for *all* methods
+    - [ ] Req Body validity
+  - [ ] Middleware
+    - [ ] Helmet
+    - [ ] CORS
+    - [ ] Morgan
+  - [ ] Options
+    - [ ] Configure Middleware & Router
+  - [ ] Debugging
+    - [ ] Morgan Middleware
+- [ ] Controller
+  - [ ] API KEY
+  - [ ] Controls the server
+  - [ ] Talks to the server easily
+    - [ ] Has all routes easily accessible
+    - [ ] Use of Axios
 
 ## Extra
 
