@@ -22,26 +22,33 @@
   - [x] rename
   - [x] each
 - [ ] Express Server for easy scaling
-  - [ ] Secure
-    - [ ] Secret API KEY required for routes
+  - [x] Secure
+    - [x] Secret API KEY required for routes
   - [ ] Router
     - [ ] Async
     - [ ] Routes for *all* methods
+      - [x] Database Routes
+      - [x] Collection Routes
+      - [ ] Document Routes
+      - [ ] Shard Routes
     - [ ] Req Body validity
   - [ ] Middleware
-    - [ ] Helmet
-    - [ ] CORS
+    - [x] Helmet
+    - [x] CORS
     - [ ] Morgan
-  - [ ] Options
-    - [ ] Configure Middleware & Router
+  - [x] Options
+    - [x] Configure Middleware & Router
   - [ ] Debugging
     - [ ] Morgan Middleware
 - [ ] Controller
-  - [ ] API KEY
-  - [ ] Controls the server
-  - [ ] Talks to the server easily
+  - [x] API KEY
+  - [ ] Talks to the KiteDB.Server
     - [ ] Has all routes easily accessible
-    - [ ] Use of Axios
+      - [x] Database Routes
+      - [x] Collection Routes
+      - [ ] Document Routes
+      - [ ] Shard Routes
+    - [x] Use of Axios
 
 ## Extra
 

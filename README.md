@@ -1,6 +1,6 @@
 # KiteDB
 
-***NOT COMPLETE DO NOT USE***
+***NOT COMPLETE DO NOT USE IN PROD OR DEV***
 
 A fast, small, simple, scalable document-oriented database for NodeJS.
 
@@ -22,6 +22,17 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
 - Scalable
   - Horizontally Scalable with [PM2](https://pm2.keymetrics.io/) & [Express](https://expressjs.com/)
   - Horizontally Scalable with File Sharding
+- KiteDB.Server
+  - [*Examples*](#examples)
+  - An [Express](https://expressjs.com/) Scalable Server that exposes all KiteDB Database, Collection, Document, and Shard methods
+  - Talk to the hosted KiteDB.Server via KiteDB.Controller
+    - Uses Axios
+    - Async
+- Hosting
+  - [*Examples*](#examples)
+  - Able to Host Manually on any HTTP(S) Server
+  - Host a Scalable KiteDB.Server Automatically on a Separate Server
+    - Communicate via KiteDB.Controller
 - V8 Serialization/Deserialization
   - Uses the Fast NodeJS V8 serialize and deserialize tools
 - Debugger
@@ -36,8 +47,12 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
 
 ## Examples
 
+- [KiteDB Server](examples/server/index.ts)
+  - Start KiteDB.Server with `npm run test:server` / `yarn test:server` / `pm2 start examples/server/index.ts -i max`
+    - PM2 must have typescript integration installed globally
+  - Run test KiteDB.Controller with `npm run test:server-controller` / `yarn test:server-controller` / `ts-node examples/server/controller.ts`
 - [Simple Scalable PM2 Express Server User Auth](examples/express/index.ts)
-  - Start with `npm run test:express` / `yarn test:express` / `pm2 start examples/express/index.ts -i 5`
+  - Start with `npm run test:express` / `yarn test:express` / `pm2 start examples/express/index.ts -i max`
     - PM2 must have typescript integration installed globally
 - [Basic Database & Stress Test](examples/basic/index.ts)
   - Start with `npm run test:basic` / `yarn test:basic` / `ts-node examples/basic/index.ts`
