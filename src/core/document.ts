@@ -138,7 +138,7 @@ export default class Document<t> {
     return sortedShards;
   }
 
-  // methods
+  // main methods
 
   public async add(key: string, value: t): Promise<boolean> {
     // autoShard
@@ -404,6 +404,8 @@ export default class Document<t> {
 
     return results;
   }
+
+  // end main methods
 
   // loops thru every piece of data in every shard
   public async each(

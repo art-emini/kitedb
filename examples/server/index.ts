@@ -13,7 +13,12 @@ new KiteDB.Server(
   {
     apiKey: 'apiKey123',
     port: 8081,
-    middleware: { cors: true, helmet: true },
+    middleware: {
+      cors: true,
+      helmet: true,
+      morgan: 'dev',
+      json: { limit: '50mb' }, // absurd limit set here for dev purposes, for info look at http://expressjs.com/en/api.html#express.json
+    },
   },
   {
     root: join(__dirname, './db/'),

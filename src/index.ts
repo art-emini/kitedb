@@ -40,6 +40,17 @@ export namespace KiteTypes {
       middleware: {
         helmet: HelmetOptions | boolean;
         cors: CorsOptions | boolean;
+        morgan:
+          | 'combined'
+          | 'common'
+          | 'dev'
+          | 'short'
+          | 'tiny'
+          | string
+          | boolean;
+        json?: {
+          limit: string | number;
+        };
       };
       static?: {
         json: unknown;

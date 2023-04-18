@@ -17,9 +17,9 @@ export default function databaseCollectionRoute(app: Express, db: Database) {
 
     if (success) {
       return res
-        .status(200)
+        .status(201)
         .json({
-          status: 200,
+          status: 201,
           message: 'Created collection.',
           value: success,
         })

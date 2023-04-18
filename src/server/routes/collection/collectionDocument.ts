@@ -39,9 +39,9 @@ export default function collectionDocumentRoute(app: Express, db: Database) {
 
     if (success) {
       return res
-        .status(200)
+        .status(201)
         .json({
-          status: 200,
+          status: 201,
           message: 'Created document.',
           value: success,
         })

@@ -25,14 +25,17 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
 - KiteDB.Server
   - [*Examples*](#examples)
   - An [Express](https://expressjs.com/) Scalable Server that exposes all KiteDB Database, Collection, Document, and Shard methods
+    - Raw Access to methods
   - Talk to the hosted KiteDB.Server via KiteDB.Controller
     - Uses Axios
     - Async
 - Hosting
   - [*Examples*](#examples)
   - Able to Host Manually on any HTTP(S) Server
-  - Host a Scalable KiteDB.Server Automatically on a Separate Server
+  - Host a Raw, Scalable, KiteDB.Server Automatically on a Separate Server
     - Communicate via KiteDB.Controller
+  - Host your own Server
+    - Communicate thru your own API
 - V8 Serialization/Deserialization
   - Uses the Fast NodeJS V8 serialize and deserialize tools
 - Debugger
