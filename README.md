@@ -21,7 +21,7 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
     - Size limit per Shard
 - Scalable
   - Horizontally Scalable with [PM2](https://pm2.keymetrics.io/) & [Express](https://expressjs.com/)
-  - Horizontally Scalable with File Sharding
+    - & Horizontally Scalable with File Sharding
 - KiteDB.Server
   - [*Examples*](#examples)
   - An [Express](https://expressjs.com/) Scalable Server that exposes all KiteDB Database, Collection, Document, and Shard methods
@@ -37,7 +37,7 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
   - Host your own Server
     - Communicate thru your own API
 - V8 Serialization/Deserialization
-  - Uses the Fast NodeJS V8 serialize and deserialize tools
+  - Uses the fast NodeJS V8 serialize and deserialize tools
 - Debugger
   - Colorful-logging Tool
   - Configurable
