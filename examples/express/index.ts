@@ -50,7 +50,10 @@ const db = new KiteDB.Database({
 
     const userExists = await credentials.keyExists(body.username);
     if (userExists) {
-      return res.sendStatus(403);
+      return res
+        .status(409)
+        .json({ status: 409, message: 'User already exists.' })
+        .end();
     }
 
     const hashed = hashPassword(body.password);
@@ -60,7 +63,7 @@ const db = new KiteDB.Database({
       password: hashed,
     });
 
-    res.sendStatus(201).end();
+    res.status(201).json({ status: 201, message: 'User created.' }).end();
   });
 
   app.post('/login', async (req, res) => {
@@ -72,12 +75,15 @@ const db = new KiteDB.Database({
       const success = compareHashPassword(body.password, user.password);
 
       if (success) {
-        res.sendStatus(200).end();
+        res.status(200).json({ status: 200, message: 'Logged in.' }).end();
       } else {
-        return res.sendStatus(403).end();
+        return res
+          .status(403)
+          .json({ status: 403, message: 'Forbidden.' })
+          .end();
       }
     } else {
-      return res.sendStatus(403).end();
+      return res.status(403).json({ status: 403, message: 'Forbidden.' }).end();
     }
   });
 
