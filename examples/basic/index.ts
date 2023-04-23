@@ -110,4 +110,7 @@ const myDB = new KiteDB.Database({
   console.log('backup test');
   const res = await myDB.backup();
   console.log('backup: ', res, myDB.__backups);
+
+  // cause dump
+  // await myDB.backup(false, { context: 'TEST', error: 'TEST DUMP' });
 })();

@@ -31,6 +31,16 @@ export default class Database {
         await this.backup(true);
       }, this.options.backup.autoBackupInterval);
     }
+
+    // fatal listener
+    process.on('uncaughtException', (err) => {
+      if (this.options.backup?.dump) {
+        this.backup(false, { context: 'KiteDB.UNKNOWN', error: err });
+      } else {
+        Debugger.fatal('KiteDB.UNKNOWN', err, 'PROCESS EXITING');
+      }
+      process.exit(1);
+    });
   }
 
   public async load(): Promise<boolean> {
@@ -129,7 +139,13 @@ export default class Database {
     return this.isLoaded;
   }
 
-  public async backup(__auto?: boolean): Promise<boolean> {
+  public async backup(
+    __auto?: boolean,
+    __dump?: {
+      context: string;
+      error: unknown;
+    }
+  ): Promise<boolean> {
     if (!this.isLoaded) {
       Debugger.error(
         this.options,
@@ -158,6 +174,10 @@ export default class Database {
 
     const dateMS = Date.now();
 
+    if (__dump) {
+      Debugger.fatal(__dump.context, __dump.error);
+    }
+
     const dir = join(backupRoot, `/backup-${dateMS}/`);
     await copyRecursive(this.options.root, dir); // copy into backup directory
 
@@ -167,6 +187,7 @@ export default class Database {
       date: Date().toLocaleString(),
       dateMS,
       dir,
+      dump: __dump ? true : false,
     };
 
     await writeFile(

@@ -46,6 +46,17 @@ const Debugger = {
       chalk.red(...messages)
     );
   },
+
+  fatal(context: string, ...messages: unknown[]) {
+    console.log(
+      chalk.whiteBright.bold.bgRedBright('* KITEDB FATAL *'),
+      chalk.white.bgRed.bold.italic(
+        `** KiteDB.${context} || FATAL: `,
+        ...messages,
+        ' **'
+      )
+    );
+  },
 };
 
 export default Debugger;

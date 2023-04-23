@@ -30,6 +30,7 @@ export namespace KiteTypes {
         root: string;
         maxBackups?: number;
         autoBackupInterval?: number;
+        dump?: boolean;
       };
     }
 
@@ -38,6 +39,7 @@ export namespace KiteTypes {
       date: string;
       dateMS: number;
       dir: string;
+      dump: boolean;
     }
   }
 }
