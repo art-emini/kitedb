@@ -113,4 +113,9 @@ const myDB = new KiteDB.Database({
 
   // cause dump
   // await myDB.backup(false, { context: 'TEST', error: 'TEST DUMP' });
+
+  // restore
+  // console.log('restore test');
+  // const restoreSuccess = await myDB.restore(true); // restores most recent backup unless a path is passed
+  // console.log('restore: ', restoreSuccess);
 })();

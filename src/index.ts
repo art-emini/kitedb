@@ -41,6 +41,12 @@ export namespace KiteTypes {
       dir: string;
       dump: boolean;
     }
+
+    export interface RestoreMeta {
+      date: string;
+      dateMS: number;
+      restoreDir: string;
+    }
   }
 
   export namespace CacheManager {

@@ -33,11 +33,11 @@ export default class Database {
     }
 
     // fatal listener
-    process.on('uncaughtException', (err) => {
+    process.on('uncaughtException', async (error) => {
       if (this.options.backup?.dump) {
-        this.backup(false, { context: 'KiteDB.UNKNOWN', error: err });
+        await this.backup(false, { context: 'KiteDB.UNKNOWN', error });
       } else {
-        Debugger.fatal('KiteDB.UNKNOWN', err, 'PROCESS EXITING');
+        Debugger.fatal('KiteDB.UNKNOWN', error, 'PROCESS EXITING');
       }
       process.exit(1);
     });
@@ -144,7 +144,8 @@ export default class Database {
     __dump?: {
       context: string;
       error: unknown;
-    }
+    },
+    __priorRestore?: boolean
   ): Promise<boolean> {
     if (!this.isLoaded) {
       Debugger.error(
@@ -178,7 +179,10 @@ export default class Database {
       Debugger.fatal(__dump.context, __dump.error);
     }
 
-    const dir = join(backupRoot, `/backup-${dateMS}/`);
+    const dir = __priorRestore
+      ? join(backupRoot, `/PRIOR-RESTORE-${dateMS}/`) // if it is a prior restore backup
+      : join(backupRoot, `/backup-${dateMS}/`); // normal path for normal backup
+
     await copyRecursive(this.options.root, dir); // copy into backup directory
 
     // create backup meta data
@@ -219,6 +223,77 @@ export default class Database {
         await rm(oldestBackup.dir, { recursive: true, force: true });
       }
     }
+
+    return true;
+  }
+
+  public async restore(
+    backupPriorRestore: boolean,
+    backup?: string
+  ): Promise<boolean> {
+    if (!this.options.backup?.root) {
+      return false;
+    }
+
+    // get most recent backup
+    const recentBackup = this.__backups.sort((a, b) => {
+      return b.dateMS - a.dateMS;
+    })[0];
+
+    const backupPath = backup ? backup : recentBackup.dir;
+
+    Debugger.log(
+      this.options,
+      'Database.restore',
+      `Started restoring from ${backupPath}`
+    );
+
+    // create copy of db just in case user wants to redo the restore
+    if (backupPriorRestore) {
+      Debugger.log(
+        this.options,
+        'Database.restore',
+        `Backing up prior restore`
+      );
+      await this.backup(false, undefined, true);
+    }
+
+    // delete db
+    await rm(this.options.root, { recursive: true, force: true });
+    Debugger.log(this.options, 'Database.restore', `Deleted Database root`);
+
+    // mkdir root
+    if (!(await fileDirExists(this.options.root))) {
+      await mkdir(this.options.root);
+      Debugger.log(this.options, 'Database.restore', `Created Database root`);
+    }
+
+    // copy contents of selected backup or most recent backup into new db folder
+    await copyRecursive(backupPath, this.options.root); // copy into backup directory
+    Debugger.log(
+      this.options,
+      'Database.restore',
+      `Copied contents from backup into root`
+    );
+
+    // create restoreMeta
+    const restoreMeta: KiteTypes.Database.RestoreMeta = {
+      date: Date().toLocaleString(),
+      dateMS: Date.now(),
+      restoreDir: backupPath,
+    };
+    await writeFile(
+      join(this.options.root, '/restoreMeta.json'),
+      JSON.stringify(restoreMeta)
+    );
+
+    Debugger.log(this.options, 'Database.restore', `Created restoreMeta.json`);
+
+    Debugger.log(
+      this.options,
+      'Database.restore',
+      `Finished restoring backup ${backupPath}`
+    );
 
     return true;
   }
