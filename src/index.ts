@@ -61,7 +61,7 @@ export namespace KiteTypes {
 
       added: number;
       accessed: number | undefined;
-      changed: number | undefined;
+      modified: number | undefined;
       expires: number;
     }
 

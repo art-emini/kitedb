@@ -55,7 +55,7 @@ export default class CacheManager<t> {
 
         added: Date.now(),
         accessed: undefined,
-        changed: undefined,
+        modified: undefined,
         expires: Date.now() + this.options.expiresAfterMS,
       };
     }
@@ -72,7 +72,7 @@ export default class CacheManager<t> {
 
     if (item) {
       this.table[key].value = newValue;
-      this.table[key].changed = Date.now();
+      this.table[key].modified = Date.now();
     }
   }
 
@@ -81,7 +81,7 @@ export default class CacheManager<t> {
       delete Object.assign(this.table, {
         [newKey]: this.table[oldKey],
       })[oldKey];
-      this.table[newKey].changed = Date.now();
+      this.table[newKey].modified = Date.now();
       return true;
     } else {
       return false;
