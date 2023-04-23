@@ -21,7 +21,7 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
     - Size limit per Shard
 - Scalable
   - Horizontally Scalable with [PM2](https://pm2.keymetrics.io/) & [Express](https://expressjs.com/)
-    - & Horizontally Scalable with File Sharding
+  - Horizontally Scalable with File Sharding
 - V8 Serialization/Deserialization
   - Uses the fast NodeJS V8 serialize and deserialize tools
 - Safe
