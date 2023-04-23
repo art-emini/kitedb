@@ -1,14 +1,18 @@
 import { join } from 'path';
-import { mkdir, readdir, rm } from 'fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'fs/promises';
 
 import { KiteTypes } from '../';
 import fileDirExists from '../utils/fileDirExists';
 
 import Collection from './collection';
 import Debugger from './misc/debugger';
+import copyRecursive from '../utils/copyRecursive';
 
 export default class Database {
   public collections: Collection[] = [];
+  public isLoaded = false;
+
+  public __backups: KiteTypes.Database.BackupMeta[] = [];
 
   constructor(public readonly options: KiteTypes.Database.Options) {
     // default options
@@ -20,46 +24,166 @@ export default class Database {
         errors: true,
       };
     }
+
+    // autoBackup
+    if (this.options.backup?.autoBackupInterval) {
+      setInterval(async () => {
+        await this.backup(true);
+      }, this.options.backup.autoBackupInterval);
+    }
   }
 
-  public async load() {
+  public async load(): Promise<boolean> {
+    Debugger.log(this.options, 'Database.load', 'Started loading Database.');
+    const start = Date.now();
+
+    // check if database already loaded once
+    if (this.isLoaded) {
+      return false; // return false as a database cannot be loaded more than once
+    }
+
+    // check if root exists
+    if (!(await fileDirExists(this.options.root))) {
+      await mkdir(this.options.root); // create root
+      Debugger.warn(
+        this.options,
+        'Database.load',
+        'Root did not exists, created directory.'
+      );
+    }
+
+    // -- load --
+
     // load collections
-    const dirs = (await readdir(this.options.root, { withFileTypes: true }))
+    const names = (await readdir(this.options.root, { withFileTypes: true }))
       .filter((dirent) => dirent.isDirectory())
       .map((dirent) => dirent.name);
 
     // load collections from root
-    for await (const dir of dirs) {
-      await this.collection(dir, true);
-      if (this.options.debugging?.logs) {
-        Debugger.log(
-          'Database.load',
-          `Loaded Collection "${dir}" to Database.`
-        );
-      }
+    for await (const name of names) {
+      await this.collection(name, true);
+
+      Debugger.log(
+        this.options,
+        'Database.load',
+        `Loaded Collection "${name}" to Database.`
+      );
     }
 
     // load documents in those collections
     for await (const collection of this.collections) {
       await collection.load();
-      if (this.options.debugging?.logs) {
-        Debugger.log(
-          'Database.load',
-          `Loaded Collection "${collection.name}"'s Documents to Database.`
-        );
-      }
+
+      Debugger.log(
+        this.options,
+        'Database.load',
+        `Loaded Collection "${collection.name}"'s Documents to Database.`
+      );
 
       // load shards in those documents
       for await (const document of collection.documents) {
         await document.load();
-        if (this.options.debugging?.logs) {
-          Debugger.log(
-            'Database.load',
-            `Loaded Collection "${collection.name}"'s Document "${document.name}"'s Shards to Database.`
-          );
-        }
+
+        Debugger.log(
+          this.options,
+          'Database.load',
+          `Loaded Collection "${collection.name}"'s Document "${document.name}"'s Shards to Database.`
+        );
       }
     }
+
+    // add backup meta data
+    const backupRoot = this.options.backup?.root;
+    if (backupRoot) {
+      // if backupRootExists
+      if (!(await fileDirExists(backupRoot))) {
+        await mkdir(backupRoot);
+      }
+
+      const backups = await readdir(backupRoot);
+      for await (const backup of backups) {
+        const path = join(backupRoot, `${backup}/backupMeta.json`);
+        const meta: KiteTypes.Database.BackupMeta = JSON.parse(
+          await readFile(path, 'utf-8')
+        );
+        this.__backups.push(meta);
+      }
+
+      Debugger.log(
+        this.options,
+        'Database.load',
+        'Loaded all backup meta data to Database, all backups are available for restore.'
+      );
+    }
+
+    this.isLoaded = true;
+
+    const end = (Date.now() - start) / 1000;
+    Debugger.log(
+      this.options,
+      'Database.load',
+      'Database loading complete.',
+      `Time took: ${end}s.`
+    );
+
+    return this.isLoaded;
+  }
+
+  public async backup(__auto?: boolean): Promise<boolean> {
+    if (!this.isLoaded) {
+      Debugger.error(
+        this.options,
+        'Database.backup',
+        'Cannot backup Database, Database.load must be called before'
+      );
+      return false; // return if database isn't loaded, it must be loaded to backup
+    }
+
+    // check for config
+    if (!this.options.backup?.root) {
+      Debugger.error(
+        this.options,
+        'Database.backup',
+        'Cannot backup Database, no backup directory was passed into Database.options.backup'
+      );
+      return false;
+    }
+
+    const backupRoot = this.options.backup.root; // backup directory
+
+    // if backupRootExists
+    if (!(await fileDirExists(backupRoot))) {
+      await mkdir(backupRoot);
+    }
+
+    // get new num
+    const num = (await readdir(backupRoot)).length;
+
+    const dir = join(backupRoot, `/backup-${num}/`);
+    await copyRecursive(this.options.root, dir); // copy into backup directory
+
+    // create backup meta data
+    const backupMeta: KiteTypes.Database.BackupMeta = {
+      autoBackup: __auto || false,
+      num,
+      date: Date().toLocaleString(),
+      dateMS: Date.now(),
+    };
+
+    await writeFile(
+      join(dir, '/backupMeta.json'),
+      JSON.stringify(backupMeta, null, 2)
+    );
+
+    this.__backups.push(backupMeta);
+
+    Debugger.log(
+      this.options,
+      'Database.backup',
+      `Database was successfully backed up into ${dir}.`
+    );
+
+    return true;
   }
 
   public async collection(name: string, __isLoad = false): Promise<Collection> {
@@ -74,8 +198,9 @@ export default class Database {
 
     this.collections.push(collection);
 
-    if (!__isLoad && this.options.debugging?.logs) {
+    if (!__isLoad) {
       Debugger.log(
+        this.options,
         'Database.collection',
         `Created and Added Collection "${name}" to Database.`
       );
@@ -110,12 +235,11 @@ export default class Database {
     // delete directory
     await rm(collectionPath, { recursive: true, force: true });
 
-    if (this.options.debugging?.logs) {
-      Debugger.log(
-        'Database.removeCollection',
-        `Removed Collection "${name}" from Database.`
-      );
-    }
+    Debugger.log(
+      this.options,
+      'Database.removeCollection',
+      `Removed Collection "${name}" from Database.`
+    );
 
     return true;
   }

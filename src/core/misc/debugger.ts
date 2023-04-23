@@ -1,21 +1,46 @@
 import chalk from 'chalk';
+import { KiteTypes } from '../..';
 
 const Debugger = {
-  log(context: string, ...messages: unknown[]) {
+  log(
+    options: KiteTypes.Database.Options,
+    context: string,
+    ...messages: unknown[]
+  ) {
+    if (!options.debugging?.logs) {
+      return;
+    }
+
     console.log(
       chalk.white.bold(`KiteDB.${context} || LOG: `),
       chalk.gray(...messages)
     );
   },
 
-  warn(context: string, ...messages: unknown[]) {
+  warn(
+    options: KiteTypes.Database.Options,
+    context: string,
+    ...messages: unknown[]
+  ) {
+    if (!options.debugging?.warnings) {
+      return;
+    }
+
     console.log(
       chalk.white.bgYellow.bold(`KiteDB.${context} || WARN: `),
       chalk.yellow(...messages)
     );
   },
 
-  error(context: string, ...messages: unknown[]) {
+  error(
+    options: KiteTypes.Database.Options,
+    context: string,
+    ...messages: unknown[]
+  ) {
+    if (!options.debugging?.errors) {
+      return;
+    }
+
     console.log(
       chalk.white.bgRed.bold(`KiteDB.${context} || ERROR: `),
       chalk.red(...messages)

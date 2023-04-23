@@ -43,12 +43,11 @@ export default class Collection {
 
     this.documents.push(doc);
 
-    if (this.databaseOptions.debugging?.logs) {
-      Debugger.log(
-        'Collection.document',
-        `Created and Added Document "${name}" to Collection "${this.name}".`
-      );
-    }
+    Debugger.log(
+      this.databaseOptions,
+      'Collection.document',
+      `Created and Added Document "${name}" to Collection "${this.name}".`
+    );
 
     return doc;
   }
@@ -77,12 +76,11 @@ export default class Collection {
     // delete directory
     await rm(documentPath, { recursive: true, force: true });
 
-    if (this.databaseOptions.debugging?.logs) {
-      Debugger.log(
-        'Collection.removeDocument',
-        `Removed Document "${name}" from Collection "${this.name}".`
-      );
-    }
+    Debugger.log(
+      this.databaseOptions,
+      'Collection.removeDocument',
+      `Removed Document "${name}" from Collection "${this.name}".`
+    );
 
     return true;
   }

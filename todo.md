@@ -19,11 +19,17 @@
   - [x] modifyMany
   - [x] rename
   - [x] each
-  - [ ] move
-  - [ ] modifyAndRename
+  - [x] modifyAndRename
 - [x] Debugger
 
 - [ ] Safety Dump & Backup System
   - [ ] Add an onerror listener in the constructor of a KiteDB Database
     - [ ] When triggered, dump data into a passed dumpDir in config
-  - [ ] Add backup method to database which clones the entire database into another directory
+  - [ ] Add config
+    - [ ] backup config
+      - [ ] directory
+      - [ ] autoBackupInterval
+    - [ ] dump config
+      - [ ] directory
+  - [x] Add backup method to database which clones the entire database into another directory
+  - [ ] Add restoreBackup method which restores the backup onto the database

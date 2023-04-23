@@ -82,13 +82,15 @@ export default class Document<t> {
     const shard = new Shard<t>(num, path, this.databaseOptions);
     this.shards.push(shard);
 
-    if (this.databaseOptions.debugging?.logs && !__auto) {
+    if (!__auto) {
       Debugger.log(
+        this.databaseOptions,
         'Document.shard',
         `Created and Added Shard "${num}" to Document "${this.name}".`
       );
-    } else if (this.databaseOptions.debugging?.logs && __auto) {
+    } else if (__auto) {
       Debugger.log(
+        this.databaseOptions,
         'Document.autoShard -> shard',
         `Auto Created and Added Shard "${num}" to Document "${this.name}".`
       );
@@ -148,12 +150,12 @@ export default class Document<t> {
     const exists = await this.getShardByKey(key); // this calls Shard.writer.read
 
     if (exists) {
-      if (this.databaseOptions.debugging?.errors) {
-        Debugger.error(
-          'Document.add',
-          `Cannot add to Document "${this.name}" with key "${key}" as it already exists.`
-        );
-      }
+      Debugger.error(
+        this.databaseOptions,
+        'Document.add',
+        `Cannot add to Document "${this.name}" with key "${key}" as it already exists.`
+      );
+
       return false; // if it exists already return false as it fails
     }
     // ... does not exist in any shard
@@ -167,12 +169,11 @@ export default class Document<t> {
     // write shard
     await shard.writer.write();
 
-    if (this.databaseOptions.debugging?.logs) {
-      Debugger.log(
-        'Document.add',
-        `Added data to Document "${this.name}"'s Shard "${shard.num}".`
-      );
-    }
+    Debugger.log(
+      this.databaseOptions,
+      'Document.add',
+      `Added data to Document "${this.name}"'s Shard "${shard.num}".`
+    );
 
     return true;
   }
@@ -187,12 +188,11 @@ export default class Document<t> {
       results.push({ key: item.key, success });
     }
 
-    if (this.databaseOptions.debugging?.logs) {
-      Debugger.log(
-        'Document.addMany',
-        `Added many data to Document "${this.name}".`
-      );
-    }
+    Debugger.log(
+      this.databaseOptions,
+      'Document.addMany',
+      `Added many data to Document "${this.name}".`
+    );
 
     return results;
   }
@@ -205,12 +205,12 @@ export default class Document<t> {
     const shard = await this.getShardByKey(key); // this calls Shard.writer.read
 
     if (!shard) {
-      if (this.databaseOptions.debugging?.errors) {
-        Debugger.error(
-          'Document.remove',
-          `Cannot find item to remove item in Document "${this.name}" with key "${key}".`
-        );
-      }
+      Debugger.error(
+        this.databaseOptions,
+        'Document.remove',
+        `Cannot find item to remove item in Document "${this.name}" with key "${key}".`
+      );
+
       return false; // if it does not exist return false as it fails
     }
     // ... exists in shard
@@ -221,12 +221,11 @@ export default class Document<t> {
     // write shard
     await shard.writer.write();
 
-    if (this.databaseOptions.debugging?.logs) {
-      Debugger.log(
-        'Document.remove',
-        `Removed data from Document "${this.name}"'s Shard "${shard.num}".`
-      );
-    }
+    Debugger.log(
+      this.databaseOptions,
+      'Document.remove',
+      `Removed data from Document "${this.name}"'s Shard "${shard.num}".`
+    );
 
     return true;
   }
@@ -241,12 +240,11 @@ export default class Document<t> {
       results.push({ key: key, success });
     }
 
-    if (this.databaseOptions.debugging?.logs) {
-      Debugger.log(
-        'Document.removeMany',
-        `Removed many data from Document "${this.name}".`
-      );
-    }
+    Debugger.log(
+      this.databaseOptions,
+      'Document.removeMany',
+      `Removed many data from Document "${this.name}".`
+    );
 
     return results;
   }
@@ -259,12 +257,12 @@ export default class Document<t> {
     const shard = await this.getShardByKey(key); // this calls Shard.writer.read
 
     if (!shard) {
-      if (this.databaseOptions.debugging?.errors) {
-        Debugger.error(
-          'Document.modify',
-          `Cannot find item to modify item in Document "${this.name}" with key "${key}".`
-        );
-      }
+      Debugger.error(
+        this.databaseOptions,
+        'Document.modify',
+        `Cannot find item to modify item in Document "${this.name}" with key "${key}".`
+      );
+
       return false; // if it does not exist return false as it fails
     }
     // ... exists in shard
@@ -275,12 +273,11 @@ export default class Document<t> {
     // write shard
     await shard.writer.write();
 
-    if (this.databaseOptions.debugging?.logs) {
-      Debugger.log(
-        'Document.modify',
-        `Modified data in Document "${this.name}"'s Shard "${shard.num}".`
-      );
-    }
+    Debugger.log(
+      this.databaseOptions,
+      'Document.modify',
+      `Modified data in Document "${this.name}"'s Shard "${shard.num}".`
+    );
 
     return true;
   }
@@ -306,12 +303,12 @@ export default class Document<t> {
     const shard = await this.getShardByKey(oldKey); // this calls Shard.writer.read
 
     if (!shard) {
-      if (this.databaseOptions.debugging?.errors) {
-        Debugger.error(
-          'Document.rename',
-          `Cannot find key to rename key in Document "${this.name}" with key "${oldKey}".`
-        );
-      }
+      Debugger.error(
+        this.databaseOptions,
+        'Document.rename',
+        `Cannot find key to rename key in Document "${this.name}" with key "${oldKey}".`
+      );
+
       return false; // if it does not exist return false as it fails
     }
     // ... exists in  shard
@@ -324,14 +321,24 @@ export default class Document<t> {
     // write shard
     await shard.writer.write();
 
-    if (this.databaseOptions.debugging?.logs) {
-      Debugger.log(
-        'Document.rename',
-        `Renamed key in Document "${this.name}"'s Shard "${shard.num}".`
-      );
-    }
+    Debugger.log(
+      this.databaseOptions,
+      'Document.rename',
+      `Renamed key in Document "${this.name}"'s Shard "${shard.num}".`
+    );
 
     return true;
+  }
+
+  public async modifyAndRename(
+    oldKey: string,
+    newKey: string,
+    newValue: t
+  ): Promise<[resModify: boolean, resRename: boolean]> {
+    const resModify = await this.modify(oldKey, newValue);
+    const resRename = await this.rename(oldKey, newKey);
+
+    return [resModify, resRename];
   }
 
   public async keyExists(key: string): Promise<boolean> {
@@ -343,12 +350,11 @@ export default class Document<t> {
     }
     // ... exists in shard
 
-    if (this.databaseOptions.debugging?.logs) {
-      Debugger.log(
-        'Document.keyExists',
-        `Key "${key}" exists in Document "${this.name}"'s Shard "${shard.num}".`
-      );
-    }
+    Debugger.log(
+      this.databaseOptions,
+      'Document.keyExists',
+      `Key "${key}" exists in Document "${this.name}"'s Shard "${shard.num}".`
+    );
 
     return true;
   }
@@ -358,12 +364,11 @@ export default class Document<t> {
     const shard = await this.getShardByKey(key); // this calls Shard.writer.read
 
     if (!shard) {
-      if (this.databaseOptions.debugging?.errors) {
-        Debugger.error(
-          'Document.find',
-          `Cannot find key in Document "${this.name}" with key "${key}".`
-        );
-      }
+      Debugger.error(
+        this.databaseOptions,
+        'Document.find',
+        `Cannot find key in Document "${this.name}" with key "${key}".`
+      );
 
       return false; // if it does not exist return false as it fails
     }
@@ -371,12 +376,11 @@ export default class Document<t> {
 
     const item: t | false = shard.writer.data[key] || false;
 
-    if (this.databaseOptions.debugging?.logs) {
-      Debugger.log(
-        'Document.find',
-        `Found item in Document "${this.name}"'s Shard "${shard.num}".`
-      );
-    }
+    Debugger.log(
+      this.databaseOptions,
+      'Document.find',
+      `Found item in Document "${this.name}"'s Shard "${shard.num}".`
+    );
 
     return item;
   }
@@ -395,12 +399,11 @@ export default class Document<t> {
       }
     }
 
-    if (this.databaseOptions.debugging?.logs) {
-      Debugger.log(
-        'Document.findMany',
-        `Found many items in Document "${this.name}".`
-      );
-    }
+    Debugger.log(
+      this.databaseOptions,
+      'Document.findMany',
+      `Found many items in Document "${this.name}".`
+    );
 
     return results;
   }

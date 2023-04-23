@@ -23,6 +23,17 @@ const db = new KiteDB.Database({
     enabled: true,
     maxShardSize: 25000,
   },
+
+  debugging: {
+    logs: true,
+    warnings: true,
+    errors: true,
+  },
+
+  backup: {
+    directory: join(__dirname, './myBackup/'),
+    autoBackupInterval: 30 * 1000, // every 30 seconds, backup
+  },
 });
 
 (async () => {

@@ -10,6 +10,7 @@ export namespace KiteTypes {
     export interface Schema<t> {
       [key: string]: t;
     }
+
     export interface Options {
       root: string;
 
@@ -24,6 +25,18 @@ export namespace KiteTypes {
         warnings: boolean;
         errors: boolean;
       };
+
+      backup?: {
+        root: string;
+        autoBackupInterval?: number;
+      };
+    }
+
+    export interface BackupMeta {
+      autoBackup: boolean;
+      num: number;
+      date: string;
+      dateMS: number;
     }
   }
 }

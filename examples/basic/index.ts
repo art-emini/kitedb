@@ -36,6 +36,11 @@ const myDB = new KiteDB.Database({
     warnings: true,
     errors: true,
   },
+
+  backup: {
+    root: join(__dirname, './myBackups/'),
+    // autoBackupInterval: 1 * 60 * 60 * 1000, // every one hour
+  },
 });
 
 (async () => {
@@ -100,4 +105,8 @@ const myDB = new KiteDB.Database({
   await stressDocument.addMany(dataSet);
 
   console.timeEnd('STRESS TEST TIMER');
+
+  console.log('backup test');
+  const res = await myDB.backup();
+  console.log('backup: ', res, myDB.__backups);
 })();
