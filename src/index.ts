@@ -42,6 +42,21 @@ export namespace KiteTypes {
       dump: boolean;
     }
   }
+
+  export namespace CacheManager {
+    export interface CacheTable<t> {
+      key: string;
+      value: t;
+      added: number;
+      accessed: number | undefined;
+      changed: number | undefined;
+      expires: number;
+    }
+
+    export interface Options {
+      expiresAfterMS: number;
+    }
+  }
 }
 
 const KiteDB = {
