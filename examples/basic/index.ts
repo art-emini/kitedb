@@ -40,6 +40,7 @@ const myDB = new KiteDB.Database({
   backup: {
     root: join(__dirname, './myBackups/'),
     // autoBackupInterval: 1 * 60 * 60 * 1000, // every one hour
+    maxBackups: 3,
   },
 });
 

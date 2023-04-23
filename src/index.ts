@@ -28,15 +28,16 @@ export namespace KiteTypes {
 
       backup?: {
         root: string;
+        maxBackups?: number;
         autoBackupInterval?: number;
       };
     }
 
     export interface BackupMeta {
       autoBackup: boolean;
-      num: number;
       date: string;
       dateMS: number;
+      dir: string;
     }
   }
 }

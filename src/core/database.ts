@@ -156,18 +156,17 @@ export default class Database {
       await mkdir(backupRoot);
     }
 
-    // get new num
-    const num = (await readdir(backupRoot)).length;
+    const dateMS = Date.now();
 
-    const dir = join(backupRoot, `/backup-${num}/`);
+    const dir = join(backupRoot, `/backup-${dateMS}/`);
     await copyRecursive(this.options.root, dir); // copy into backup directory
 
     // create backup meta data
     const backupMeta: KiteTypes.Database.BackupMeta = {
       autoBackup: __auto || false,
-      num,
       date: Date().toLocaleString(),
-      dateMS: Date.now(),
+      dateMS,
+      dir,
     };
 
     await writeFile(
@@ -182,6 +181,23 @@ export default class Database {
       'Database.backup',
       `Database was successfully backed up into ${dir}.`
     );
+
+    // check if max backups was reached
+    if (this.options.backup.maxBackups) {
+      if (this.__backups.length > this.options.backup.maxBackups) {
+        // get the oldest backup
+        const oldestBackup = this.__backups.sort((a, b) => {
+          return a.dateMS - b.dateMS;
+        })[0];
+        const oldestBackupIndex = this.__backups.indexOf(oldestBackup);
+
+        // remove from array
+        this.__backups.splice(oldestBackupIndex, 1);
+
+        // delete dir
+        await rm(oldestBackup.dir, { recursive: true, force: true });
+      }
+    }
 
     return true;
   }

@@ -24,6 +24,13 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
     - & Horizontally Scalable with File Sharding
 - V8 Serialization/Deserialization
   - Uses the fast NodeJS V8 serialize and deserialize tools
+- Backup System
+  - Auto-backup on an interval
+  - Backup and Restore
+    - Restore latest backup
+    - Restore specific backup
+  - Many backups supported
+    - Auto-remove old backups
 - Debugger
   - Colorful-logging Tool
   - Configurable

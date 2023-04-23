@@ -32,4 +32,5 @@
     - [ ] dump config
       - [ ] directory
   - [x] Add backup method to database which clones the entire database into another directory
+    - [x] Add maxBackups
   - [ ] Add restoreBackup method which restores the backup onto the database
