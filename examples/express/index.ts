@@ -19,6 +19,10 @@ interface Schema {
 const db = new KiteDB.Database({
   root: join(__dirname, './myDB/'),
 
+  cache: {
+    expiresAfterMS: 10 * 60000, // 10 mins
+  },
+
   autoSharding: {
     enabled: true,
     maxShardSize: 25000,
@@ -31,7 +35,7 @@ const db = new KiteDB.Database({
   },
 
   backup: {
-    directory: join(__dirname, './myBackup/'),
+    root: join(__dirname, './myBackup/'),
     autoBackupInterval: 30 * 1000, // every 30 seconds, backup
   },
 });

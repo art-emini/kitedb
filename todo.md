@@ -71,5 +71,3 @@
   - [ ] Storage Size
   - [ ] Response time
   - [ ] etc
-- [ ] Performance
-  - [ ] Switch to msgpack for serialization and deserialization

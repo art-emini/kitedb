@@ -17,8 +17,8 @@ export default class Writer<t> {
   }
 
   public async write() {
-    const string = serialize(this.data);
-    await writeFile(this.path, string);
+    const encoded = serialize(this.data);
+    await writeFile(this.path, encoded);
 
     // update size
     await this.updateSize();
@@ -26,8 +26,8 @@ export default class Writer<t> {
 
   public async read(): Promise<KiteTypes.Database.Schema<t>> {
     // read
-    const buffer = await readFile(this.path);
-    this.data = deserialize(buffer);
+    const encoded = await readFile(this.path);
+    this.data = deserialize(encoded);
 
     // update size
     await this.updateSize();
