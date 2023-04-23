@@ -1,4 +1,4 @@
-# KiteDB
+# ![KiteDB](global/kitedb.png)
 
 ***NOT COMPLETE DO NOT USE IN PROD OR DEV***
 
@@ -66,6 +66,13 @@ MIT License
 Copyright (c) 2023 Bleart Emini
 
 *[full terms](LICENSE)*
+
+## Logo
+
+All assets used in logo are attributed as followed:
+
+- [*JetBrains Nerd Font*](https://www.jetbrains.com/lp/mono/)
+- [*NicePNG Red Kite*](https://www.nicepng.com/downpng/u2q8w7o0a9i1w7w7_red-kite/)
 
 ## Author
 
