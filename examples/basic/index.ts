@@ -26,6 +26,10 @@ interface MyStressSchema {
 const myDB = new KiteDB.Database({
   root: join(__dirname, './myDB/'),
 
+  cache: {
+    expiresAfterMS: 10 * 60000, // 10 mins
+  },
+
   autoSharding: {
     enabled: true,
     maxShardSize: 25000,

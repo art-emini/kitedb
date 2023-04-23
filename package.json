@@ -17,15 +17,12 @@
     "lint:watch": "npx onchange \"src/**/*.ts\"  \"examples/**/*.ts\" -- eslint -c .eslintrc.json --fix {{changed}}"
   },
   "devDependencies": {
-    "@types/express": "^4.17.17",
-    "@types/morgan": "^1.9.4",
     "@types/node": "^18.15.11",
     "@typescript-eslint/eslint-plugin": "^5.58.0",
     "@typescript-eslint/parser": "^5.4.0",
     "eslint": "^8.2.0",
     "eslint-config-prettier": "^8.3.0",
     "eslint-plugin-prettier": "^4.0.0",
-    "express": "^4.18.2",
     "onchange": "^7.1.0",
     "prettier": "^2.4.1",
     "typescript": "^5.0.4"

@@ -12,7 +12,8 @@ export default class Collection {
   constructor(
     public readonly name: string,
     public readonly path: string,
-    public readonly databaseOptions: KiteTypes.Database.Options
+    public readonly databaseOptions: KiteTypes.Database.Options,
+    public readonly cacheOptions: KiteTypes.CacheManager.Options
   ) {}
 
   // creates documents from already existing directories in this collection, called in Database.collection()
@@ -34,7 +35,12 @@ export default class Collection {
       await mkdir(path);
     }
 
-    const doc = new Document<t>(name, path, this.databaseOptions);
+    const doc = new Document<t>(
+      name,
+      path,
+      this.databaseOptions,
+      this.cacheOptions
+    );
 
     // check if has shards
     if (doc.shards.length === 0) {

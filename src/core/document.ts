@@ -6,15 +6,25 @@ import { KiteTypes } from '..';
 import Shard from './shard';
 import fileDirExists from '../utils/fileDirExists';
 import Debugger from './misc/debugger';
+import CacheManager from './func/cacheManager';
 
 export default class Document<t> {
   public shards: Shard<t>[] = [];
 
+  public cache: CacheManager<t>;
+
   constructor(
     public readonly name: string,
     public readonly path: string,
-    public readonly databaseOptions: KiteTypes.Database.Options
-  ) {}
+    public readonly databaseOptions: KiteTypes.Database.Options,
+    public readonly cacheOptions: KiteTypes.CacheManager.Options
+  ) {
+    this.cache = new CacheManager(
+      this.path,
+      this.databaseOptions,
+      this.cacheOptions
+    );
+  }
 
   // creates shards from already existing .kite files apart of the document, called in Collection.document()
   public async load() {
@@ -79,7 +89,12 @@ export default class Document<t> {
       await writeFile(path, serialize({})); // write blank serialized data
     }
 
-    const shard = new Shard<t>(num, path, this.databaseOptions);
+    const shard = new Shard<t>(
+      num,
+      path,
+      this.databaseOptions,
+      this.cacheOptions
+    );
     this.shards.push(shard);
 
     if (!__auto) {
@@ -104,6 +119,14 @@ export default class Document<t> {
   }
 
   public async getShardByKey(dataKey: string): Promise<Shard<t> | null> {
+    // first check if key is in cache
+    const cached = this.cache.get(dataKey);
+    if (cached) {
+      // grabs shard from known key, a lot faster
+      return await this.getShardByNum(cached.shardNum);
+    }
+
+    // reads every single shard for key
     for await (const shard of this.shards) {
       if (await shard.writer.hasKey(dataKey)) {
         return shard;
@@ -147,7 +170,7 @@ export default class Document<t> {
     await this.autoShard();
 
     // first check if key exists in any shard
-    const exists = await this.getShardByKey(key); // this calls Shard.writer.read
+    const exists = await this.getShardByKey(key); // checks if it is in cache first then if not it calls Shard.writer.read
 
     if (exists) {
       Debugger.error(
@@ -174,6 +197,9 @@ export default class Document<t> {
       'Document.add',
       `Added data to Document "${this.name}"'s Shard "${shard.num}".`
     );
+
+    // cache
+    this.cache.put(key, value, shard);
 
     return true;
   }
@@ -202,7 +228,7 @@ export default class Document<t> {
     await this.autoShard();
 
     // first check if key exists in any shard
-    const shard = await this.getShardByKey(key); // this calls Shard.writer.read
+    const shard = await this.getShardByKey(key); // checks if it is in cache first then if not it calls Shard.writer.read
 
     if (!shard) {
       Debugger.error(
@@ -226,6 +252,9 @@ export default class Document<t> {
       'Document.remove',
       `Removed data from Document "${this.name}"'s Shard "${shard.num}".`
     );
+
+    // cache
+    this.cache.delete(key);
 
     return true;
   }
@@ -254,7 +283,7 @@ export default class Document<t> {
     await this.autoShard();
 
     // first check if key exists in any shard
-    const shard = await this.getShardByKey(key); // this calls Shard.writer.read
+    const shard = await this.getShardByKey(key); // checks if it is in cache first then if not it calls Shard.writer.read
 
     if (!shard) {
       Debugger.error(
@@ -279,6 +308,9 @@ export default class Document<t> {
       `Modified data in Document "${this.name}"'s Shard "${shard.num}".`
     );
 
+    // cache
+    this.cache.modify(key, newValue);
+
     return true;
   }
 
@@ -300,7 +332,7 @@ export default class Document<t> {
     await this.autoShard();
 
     // first check if key exists in any shard
-    const shard = await this.getShardByKey(oldKey); // this calls Shard.writer.read
+    const shard = await this.getShardByKey(oldKey); // checks if it is in cache first then if not it calls Shard.writer.read
 
     if (!shard) {
       Debugger.error(
@@ -327,6 +359,9 @@ export default class Document<t> {
       `Renamed key in Document "${this.name}"'s Shard "${shard.num}".`
     );
 
+    // cache
+    this.cache.rename(oldKey, newKey);
+
     return true;
   }
 
@@ -343,7 +378,7 @@ export default class Document<t> {
 
   public async keyExists(key: string): Promise<boolean> {
     // first check if key exists in any shard
-    const shard = await this.getShardByKey(key); // this calls Shard.writer.read
+    const shard = await this.getShardByKey(key); // checks if it is in cache first then if not it calls Shard.writer.read
 
     if (!shard) {
       return false; // if it does not exist return false as it fails
@@ -361,7 +396,7 @@ export default class Document<t> {
 
   public async find(key: string): Promise<t | false> {
     // first check if key exists in any shard
-    const shard = await this.getShardByKey(key); // this calls Shard.writer.read
+    const shard = await this.getShardByKey(key); /// checks if it is in cache first then if not it calls Shard.writer.read
 
     if (!shard) {
       Debugger.error(
@@ -374,7 +409,8 @@ export default class Document<t> {
     }
     // ... exists in shard
 
-    const item: t | false = shard.writer.data[key] || false;
+    const item: t | false =
+      this.cache.get(key)?.value || shard.writer.data[key] || false; // try cache, then try shard, then false
 
     Debugger.log(
       this.databaseOptions,
@@ -432,6 +468,30 @@ export default class Document<t> {
             }
           );
         }
+      }
+    }
+  }
+
+  // loops thru cache
+  public async eachCache(
+    cb: (
+      item: { key: string; value: t },
+      shard: {
+        num: number;
+        path: string;
+      }
+    ) => Promise<unknown>
+  ) {
+    for (const key in this.cache.table) {
+      if (Object.prototype.hasOwnProperty.call(this.cache.table, key)) {
+        const cache = this.cache.table[key];
+        await cb(
+          { key, value: cache.value },
+          {
+            num: cache.shardNum,
+            path: cache.shardPath,
+          }
+        );
       }
     }
   }

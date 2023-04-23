@@ -1,19 +1,58 @@
 import { KiteTypes } from '../..';
+import Debugger from '../misc/debugger';
+import Shard from '../shard';
 
 export default class CacheManager<t> {
-  public cache: Record<string, KiteTypes.CacheManager.CacheTable<t>> = {};
+  public table: Record<string, KiteTypes.CacheManager.CacheTable<t>> = {};
 
-  constructor(public readonly options: KiteTypes.CacheManager.Options) {}
+  public expiryClock: unknown | number;
 
-  public get(key: string) {
-    return this.cache[key] || null;
+  constructor(
+    public readonly documentPath: string,
+    public readonly databaseOptions: KiteTypes.Database.Options,
+    public readonly options: KiteTypes.CacheManager.Options
+  ) {
+    this.expiryClock = setInterval(async () => {
+      Debugger.log(
+        this.databaseOptions,
+        'Document.CacheManager.expiryClock',
+        'Checking expiry dates in cache.'
+      );
+      for (const key in this.table) {
+        this.check(key);
+      }
+    }, this.options.checkInterval || 1 * 60000); // 1 * 60000 = 1 min
   }
 
-  public put(key: string, value: t) {
+  public get(key: string) {
+    const cached = this.table[key];
+
+    if (cached) {
+      cached.accessed = Date.now();
+    }
+
+    return cached ? cached : null;
+  }
+
+  public has(key: string) {
+    const cached = this.table[key] || null;
+
+    if (cached) {
+      cached.accessed = Date.now();
+    }
+
+    return cached ? true : false;
+  }
+
+  public put(key: string, value: t, shard: Shard<t>) {
     if (this.get(key) === null) {
-      this.cache[key] = {
+      this.table[key] = {
         key,
         value,
+
+        shardNum: shard.num,
+        shardPath: shard.path,
+
         added: Date.now(),
         accessed: undefined,
         changed: undefined,
@@ -24,7 +63,7 @@ export default class CacheManager<t> {
 
   public delete(key: string) {
     if (this.get(key)) {
-      delete this.cache[key];
+      delete this.table[key];
     }
   }
 
@@ -32,8 +71,20 @@ export default class CacheManager<t> {
     const item = this.get(key);
 
     if (item) {
-      this.cache[key].value = newValue;
-      this.cache[key].changed = Date.now();
+      this.table[key].value = newValue;
+      this.table[key].changed = Date.now();
+    }
+  }
+
+  public rename(oldKey: string, newKey: string) {
+    if (this.get(oldKey)) {
+      delete Object.assign(this.table, {
+        [newKey]: this.table[oldKey],
+      })[oldKey];
+      this.table[newKey].changed = Date.now();
+      return true;
+    } else {
+      return false;
     }
   }
 
@@ -46,9 +97,12 @@ export default class CacheManager<t> {
       // time now is past or equal to expiration date
       if (Date.now() >= expires) {
         this.delete(key);
+        return true;
       } else {
-        return;
+        return false;
       }
+    } else {
+      return false;
     }
   }
 }

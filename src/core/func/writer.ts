@@ -9,7 +9,8 @@ export default class Writer<t> {
 
   constructor(
     public readonly path: string,
-    public readonly databaseOptions: KiteTypes.Database.Options
+    public readonly databaseOptions: KiteTypes.Database.Options,
+    public readonly cacheOptions: KiteTypes.CacheManager.Options
   ) {
     this.size = 0; // default, size set on read & write
     this.sizeMB = 0; // default, size set on read & write

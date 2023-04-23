@@ -306,7 +306,12 @@ export default class Database {
       await mkdir(path);
     }
 
-    const collection = new Collection(name, path, this.options);
+    const collection = new Collection(
+      name,
+      path,
+      this.options,
+      this.options.cache
+    );
 
     this.collections.push(collection);
 

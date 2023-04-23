@@ -14,6 +14,8 @@ export namespace KiteTypes {
     export interface Options {
       root: string;
 
+      cache: KiteTypes.CacheManager.Options;
+
       autoSharding?: {
         enabled: boolean;
         maxShardSizeMB?: number;
@@ -53,6 +55,10 @@ export namespace KiteTypes {
     export interface CacheTable<t> {
       key: string;
       value: t;
+
+      shardNum: number;
+      shardPath: string;
+
       added: number;
       accessed: number | undefined;
       changed: number | undefined;
@@ -61,6 +67,7 @@ export namespace KiteTypes {
 
     export interface Options {
       expiresAfterMS: number;
+      checkInterval?: number;
     }
   }
 }
