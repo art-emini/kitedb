@@ -65,7 +65,7 @@ MIT License
 
 Copyright (c) 2023 Bleart Emini
 
-*[full terms](LICENSE)*
+*[Full Terms](LICENSE)*
 
 ## Logo
 
