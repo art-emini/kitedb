@@ -62,10 +62,6 @@
     - [ ] Add built-in support for user authentication
     - [ ] Role based access control based on user roles
       - [ ] Roles define what collections & documents can be accessed thru that role
-  - [ ] Input Validation
-    - [ ] Check if value matches a schema
-    - [ ] Check if Collection & Document names already exist
-    - [ ] Check if data has __immutable property or etc
   - [x] Make all items extend a SchemaItem interface
     - [x] Add config to toggle adding this properties to data or not as it could increase the size of the data
     - [x] Add __immutable to disable changes or deletions of some data
@@ -74,8 +70,7 @@
 
 ---------
 
-- [ ] Add Analytics
-  - [ ] Resources being used
-  - [ ] Storage Size
-  - [ ] Response time
-  - [ ] etc
+- [x] Add Analytics
+  - [x] Resources being used
+  - [x] Root Size
+  - [x] etc

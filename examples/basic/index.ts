@@ -87,6 +87,9 @@ const myDB = new KiteDB.Database({
   await myOtherDocument.makeImmutable('john');
 
   await myOtherDocument.modify('john', { name: 'john doe', age: 65 });
+
+  await myOtherDocument.makeMutable('john');
+
   await myOtherDocument.rename('john', 'john doe');
   console.log(await myOtherDocument.findMany(['john', 'john doe'])); // expect error for finding john as john is renamed to john doe
 
@@ -135,4 +138,9 @@ const myDB = new KiteDB.Database({
   // console.log('restore test');
   // const restoreSuccess = await myDB.restore(true); // restores most recent backup unless a path is passed
   // console.log('restore: ', restoreSuccess);
+
+  // analytics
+  console.log('CPU USAGE: ', await myDB.analytics.cpuUsage());
+  console.log('MEM USAGE: ', await myDB.analytics.memUsage());
+  console.log('ROOT SIZE: ', await myDB.analytics.rootSize());
 })();

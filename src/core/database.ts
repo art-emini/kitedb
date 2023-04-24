@@ -7,12 +7,15 @@ import fileDirExists from '../utils/fileDirExists';
 import Collection from './collection';
 import Debugger from './misc/debugger';
 import copyRecursive from '../utils/copyRecursive';
+import Analytics from './misc/analytics';
 
 export default class Database {
   public collections: Collection[] = [];
   public isLoaded = false;
 
   public __backups: KiteTypes.Database.BackupMeta[] = [];
+
+  public analytics: Analytics = new Analytics(this.options.root);
 
   constructor(public readonly options: KiteTypes.Database.Options) {
     // default options
