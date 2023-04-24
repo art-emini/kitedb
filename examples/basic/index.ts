@@ -46,6 +46,12 @@ const myDB = new KiteDB.Database({
     // autoBackupInterval: 1 * 60 * 60 * 1000, // every one hour
     maxBackups: 3,
   },
+
+  hiddenProps: {
+    enableImmutable: true,
+    enableAddedDate: true,
+    enableModifiedDate: true,
+  },
 });
 
 (async () => {
@@ -59,6 +65,8 @@ const myDB = new KiteDB.Database({
   const myOtherDocument = await myOtherCollection.document<MyOtherSchema>(
     'myOtherCollection'
   );
+
+  console.time('normal timer');
 
   await myDocument.add('bob', {
     username: 'bob',
@@ -76,13 +84,18 @@ const myDB = new KiteDB.Database({
 
   console.log(await myOtherDocument.findMany(['joe', 'dave', 'luke', 'mike']));
 
+  await myOtherDocument.makeImmutable('john');
+
   await myOtherDocument.modify('john', { name: 'john doe', age: 65 });
   await myOtherDocument.rename('john', 'john doe');
-  console.log(await myOtherDocument.findMany(['john', 'john doe']));
+  console.log(await myOtherDocument.findMany(['john', 'john doe'])); // expect error for finding john as john is renamed to john doe
 
   await myOtherDocument.each(async (item, shard) => {
     console.log(`shard-${shard.num}.kite`, item);
   });
+
+  console.timeEnd('normal timer');
+  console.log(myOtherDocument.shards[0].writer.data);
 
   // STRESS TEST
   const stressCollection = await myDB.collection('stressCollection');

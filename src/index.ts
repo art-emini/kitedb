@@ -7,9 +7,18 @@ import Shard from './core/shard';
 
 export namespace KiteTypes {
   export namespace Database {
-    export interface Schema<t> {
-      [key: string]: t;
+    interface HiddenProps {
+      __immutable?: boolean;
+      __addedDate?: number;
+      __modifiedDate?: number;
     }
+
+    export interface SchemaItem<t> extends HiddenProps {
+      key: string;
+      value: t;
+    }
+
+    export type Schema<t> = Record<string, SchemaItem<t>>;
 
     export interface Options {
       root: string;
@@ -33,6 +42,12 @@ export namespace KiteTypes {
         maxBackups?: number;
         autoBackupInterval?: number;
         dump?: boolean;
+      };
+
+      hiddenProps?: {
+        enableImmutable?: boolean;
+        enableAddedDate?: boolean;
+        enableModifiedDate?: boolean;
       };
     }
 

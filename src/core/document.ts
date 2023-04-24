@@ -187,7 +187,15 @@ export default class Document<t> {
     const shard = await this.getSmallestShard();
 
     // add to smallest shard
-    shard.writer.data[key] = value;
+    shard.writer.data[key] = {
+      key,
+      value,
+    };
+
+    // add addedDate hidden prop if enabled
+    if (this.databaseOptions.hiddenProps?.enableAddedDate) {
+      shard.writer.data[key].__addedDate = Date.now();
+    }
 
     // write shard
     await shard.writer.write();
@@ -240,6 +248,19 @@ export default class Document<t> {
       return false; // if it does not exist return false as it fails
     }
     // ... exists in shard
+
+    // check if is immutable
+    if (
+      this.databaseOptions.hiddenProps?.enableImmutable &&
+      shard.writer.data[key].__immutable
+    ) {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.remove',
+        `Failed to remove immutable item.`
+      );
+      return false;
+    }
 
     // remove from found shard
     delete shard.writer.data[key];
@@ -296,8 +317,26 @@ export default class Document<t> {
     }
     // ... exists in shard
 
+    // check if is immutable
+    if (
+      this.databaseOptions.hiddenProps?.enableImmutable &&
+      shard.writer.data[key].__immutable
+    ) {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.modify',
+        `Failed to modify immutable item.`
+      );
+      return false;
+    }
+
     // modify to shard
-    shard.writer.data[key] = newValue;
+    shard.writer.data[key].value = newValue;
+
+    // add modifiedDate hidden prop if enabled
+    if (this.databaseOptions.hiddenProps?.enableModifiedDate) {
+      shard.writer.data[key].__modifiedDate = Date.now();
+    }
 
     // write shard
     await shard.writer.write();
@@ -345,10 +384,29 @@ export default class Document<t> {
     }
     // ... exists in  shard
 
+    // check if is immutable
+    if (
+      this.databaseOptions.hiddenProps?.enableImmutable &&
+      shard.writer.data[oldKey].__immutable
+    ) {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.rename',
+        `Failed to rename immutable item.`
+      );
+      return false;
+    }
+
     // rename to shard
+    shard.writer.data[oldKey].key = newKey;
     delete Object.assign(shard.writer.data, {
       [newKey]: shard.writer.data[oldKey],
     })[oldKey];
+
+    // add modifiedDate hidden prop if enabled
+    if (this.databaseOptions.hiddenProps?.enableModifiedDate) {
+      shard.writer.data[newKey].__modifiedDate = Date.now();
+    }
 
     // write shard
     await shard.writer.write();
@@ -410,7 +468,7 @@ export default class Document<t> {
     // ... exists in shard
 
     const item: t | false =
-      this.cache.get(key)?.value || shard.writer.data[key] || false; // try cache, then try shard, then false
+      this.cache.get(key)?.value || shard.writer.data[key].value || false; // try cache, then try shard, then false
 
     Debugger.log(
       this.databaseOptions,
@@ -444,6 +502,70 @@ export default class Document<t> {
     return results;
   }
 
+  public async makeImmutable(key: string): Promise<boolean> {
+    if (!this.databaseOptions.hiddenProps?.enableImmutable) {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.makeImmutable',
+        `Cannot make key immutable, Database.options.hiddenProps.enableImmutable is not truthy.`
+      );
+      return false;
+    }
+
+    // first check if key exists in any shard
+    const shard = await this.getShardByKey(key); /// checks if it is in cache first then if not it calls Shard.writer.read
+
+    if (!shard) {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.makeImmutable',
+        `Cannot make key immutable, cannot find key in Document "${this.name}" with key "${key}".`
+      );
+
+      return false; // if it does not exist return false as it fails
+    }
+    // ... exists in shard
+
+    // make immutable
+    shard.writer.data[key].__immutable = true;
+
+    await shard.writer.write();
+
+    return true;
+  }
+
+  public async makeMutable(key: string): Promise<boolean> {
+    if (!this.databaseOptions.hiddenProps?.enableImmutable) {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.makeMutable',
+        `Cannot make key mutable, Database.options.hiddenProps.enableImmutable is not truthy.`
+      );
+      return false;
+    }
+
+    // first check if key exists in any shard
+    const shard = await this.getShardByKey(key); /// checks if it is in cache first then if not it calls Shard.writer.read
+
+    if (!shard) {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.makeMutable',
+        `Cannot make key mutable, cannot find key in Document "${this.name}" with key "${key}".`
+      );
+
+      return false; // if it does not exist return false as it fails
+    }
+    // ... exists in shard
+
+    // make immutable
+    shard.writer.data[key].__immutable = false;
+
+    await shard.writer.write();
+
+    return true;
+  }
+
   // end main methods
 
   // loops thru every piece of data in every shard
@@ -459,7 +581,7 @@ export default class Document<t> {
     for await (const shard of this.shards) {
       for (const key in shard.writer.data) {
         if (Object.prototype.hasOwnProperty.call(shard.writer.data, key)) {
-          const value = shard.writer.data[key];
+          const value = shard.writer.data[key].value;
           await cb(
             { key, value },
             {

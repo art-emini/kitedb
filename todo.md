@@ -47,10 +47,16 @@
   - [ ] findFaceted Search - by SchemaItem properties
   - [ ] findKeyword Search - by any key that includes keywords
   - [ ] findPattern Search - by regex or a pattern
+
+---------
+
 - [x] Smart Caching System
   - [x] For each read, first check if it is in the cache, if not make a read call
   - [x] For each addition of data, add its key, value, and expires to the cache
   - [x] Add a checker which checks if the expires date is met or passed
+
+---------
+
 - [ ] Improve security
   - [ ] User Authorization
     - [ ] Add built-in support for user authentication
@@ -60,12 +66,14 @@
     - [ ] Check if value matches a schema
     - [ ] Check if Collection & Document names already exist
     - [ ] Check if data has __immutable property or etc
-  - [ ] Make all items extend a SchemaItem interface
-    - [ ] Add config to toggle adding this properties to data or not as it could increase the size of the data
-    - [ ] Add __immutable to disable changes or deletions of some data
-    - [ ] Add __addedDate to see when data was first added
-    - [ ] Add __accessedDate to see when data was last accessed
-    - [ ] Add __modifiedDate to see when data was last modified
+  - [x] Make all items extend a SchemaItem interface
+    - [x] Add config to toggle adding this properties to data or not as it could increase the size of the data
+    - [x] Add __immutable to disable changes or deletions of some data
+    - [x] Add __addedDate to see when data was first added
+    - [x] Add __modifiedDate to see when data was last modified
+
+---------
+
 - [ ] Add Analytics
   - [ ] Resources being used
   - [ ] Storage Size
