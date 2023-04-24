@@ -39,6 +39,14 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
     - Safety Dump Backups
   - Dumps
     - Catches Fatal Errors & Creates a Backup
+- Special Properties
+  - Each piece of data can have special properties
+    - __immutable defines if that piece of data is immutable
+    - __addedDate defines when that piece of data was added
+    - __modifiedDate defines when that piece of data was last modified
+  - These properties can also be disabled
+- Typescript Schema
+  - Define a Schema for a Document to follow
 - Debugger
   - Colorful-logging Tool
   - Configurable
