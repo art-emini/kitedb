@@ -75,11 +75,13 @@ const myDB = new KiteDB.Database({
   await myOtherDocument.addMany([
     { key: 'john', value: { name: 'john', age: 55 } },
     { key: 'joe', value: { name: 'joe', age: 35 } },
+    { key: 'joesph', value: { name: 'joesph', age: 37 } },
     { key: 'dave', value: { name: 'dave', age: 27 } },
     { key: 'david', value: { name: 'david', age: 29 } },
     { key: 'kyle', value: { name: 'kyle', age: 22 } },
     { key: 'mike', value: { name: 'mike', age: 31 } },
     { key: 'jeffery', value: { name: 'jeffery', age: 58 } },
+    { key: 'jady', value: { name: 'jady', age: 63 } },
   ]);
 
   console.log(
@@ -99,8 +101,23 @@ const myDB = new KiteDB.Database({
     console.log(`shard-${shard.num}.kite`, item);
   });
 
+  const facetedSearchTest = await myOtherDocument.findFaceted('age', 31); // age is 31
+  console.log('faceted search test: ', facetedSearchTest);
+
+  const findSatisfiesTest = await myOtherDocument.findSatisfies(
+    async (item) => {
+      return item.value.age >= 50; // older or equal to 50
+    }
+  );
+  console.log('satisfies search test: ', findSatisfiesTest);
+
+  const findKeywordsTest = await myOtherDocument.findKeywords(['j', 'y'], true); // boolean states that key must include all keywords
+  console.log('keywords search test: ', findKeywordsTest);
+
+  const findPattenTest = await myOtherDocument.findPattern(RegExp(/^j/)); // starts with j
+  console.log('pattern search test: ', findPattenTest);
+
   console.timeEnd('normal timer');
-  console.log(myOtherDocument.shards[0].writer.data);
 
   // STRESS TEST
   const stressCollection = await myDB.collection('stressCollection');

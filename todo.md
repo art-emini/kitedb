@@ -41,12 +41,12 @@
 
 ---------
 
-- [ ] Improve searching
+- [x] Improve searching
   - [x] findExact Search - by its exact key
-  - [ ] findFuzzy Search - similar to query
-  - [ ] findFaceted Search - by HiddenProps
-  - [ ] findKeyword Search - by any key that includes keywords
-  - [ ] findPattern Search - by regex or a pattern
+  - [x] findFaceted Search - by any props on item
+  - [x] findSatisfies - by function boolean
+  - [x] findKeywords Search - by any key that includes keywords
+  - [x] findPattern Search - by regex or a pattern
 
 ---------
 
@@ -67,6 +67,12 @@
     - [x] Add __immutable to disable changes or deletions of some data
     - [x] Add __addedDate to see when data was first added
     - [x] Add __modifiedDate to see when data was last modified
+
+---------
+
+- [ ] Improve Safety
+  - [ ] Improve Debugger
+    - [ ] Add DebuggerTrace which is dumped on a fatal error to see what caused the fatal error
 
 ---------
 

@@ -511,6 +511,59 @@ export default class Document<t> {
     return results;
   }
 
+  public async findFaceted(key: keyof t, value: unknown): Promise<t[]> {
+    const res: t[] = [];
+
+    await this.each(async (item) => {
+      if (item.value[key] === value) {
+        res.push(item.value);
+      }
+    });
+
+    return res;
+  }
+
+  public async findSatisfies(
+    satisfier: (item: {
+      key: string;
+      value: t;
+      hiddenProps: KiteTypes.Database.HiddenProps;
+    }) => Promise<boolean>
+  ): Promise<t[]> {
+    const res: t[] = [];
+
+    await this.each(async (item) => {
+      if (await satisfier(item)) {
+        res.push(item.value);
+      }
+    });
+
+    return res;
+  }
+
+  public async findKeywords(
+    keywords: string[],
+    mustHaveAll?: boolean
+  ): Promise<t[]> {
+    return await this.findSatisfies(async (item) => {
+      if (mustHaveAll) {
+        return keywords.every((keyword) => item.key.includes(keyword));
+      }
+
+      for await (const keyword of keywords) {
+        return item.key.includes(keyword);
+      }
+
+      return false;
+    });
+  }
+
+  public async findPattern(regex: RegExp) {
+    return await this.findSatisfies(async (item) => {
+      return regex.test(item.key);
+    });
+  }
+
   public async makeImmutable(key: string): Promise<boolean> {
     if (!this.databaseOptions.hiddenProps?.enableImmutable) {
       Debugger.error(
@@ -577,7 +630,7 @@ export default class Document<t> {
 
   // end main methods
 
-  // loops thru every piece of data in every shard
+  // loops thru every piece of data in every shard and if exists in cache it will get it from cache
   public async each(
     cb: (
       item: {
@@ -591,8 +644,31 @@ export default class Document<t> {
       }
     ) => Promise<unknown>
   ) {
+    // first loop cache
+    for (const key in this.cache.table) {
+      if (Object.prototype.hasOwnProperty.call(this.cache.table, key)) {
+        const cache = this.cache.table[key];
+        await cb(
+          { key, value: cache.value, hiddenProps: cache.hiddenProps },
+          {
+            num: cache.shardNum,
+            path: cache.shardPath,
+          }
+        );
+
+        continue;
+      }
+    }
+
     for await (const shard of this.shards) {
       for (const key in shard.writer.data) {
+        // check key in cache
+        if (this.cache.has(key)) {
+          // continue as it was already called
+
+          continue;
+        }
+
         if (Object.prototype.hasOwnProperty.call(shard.writer.data, key)) {
           const value = shard.writer.data[key].value;
           const hiddenProps: KiteTypes.Database.HiddenProps =
@@ -605,34 +681,6 @@ export default class Document<t> {
             }
           );
         }
-      }
-    }
-  }
-
-  // loops thru cache
-  public async eachCache(
-    cb: (
-      item: {
-        key: string;
-        value: t;
-        hiddenProps: KiteTypes.Database.HiddenProps;
-      },
-      shard: {
-        num: number;
-        path: string;
-      }
-    ) => Promise<unknown>
-  ) {
-    for (const key in this.cache.table) {
-      if (Object.prototype.hasOwnProperty.call(this.cache.table, key)) {
-        const cache = this.cache.table[key];
-        await cb(
-          { key, value: cache.value, hiddenProps: cache.hiddenProps },
-          {
-            num: cache.shardNum,
-            path: cache.shardPath,
-          }
-        );
       }
     }
   }

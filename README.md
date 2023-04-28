@@ -26,7 +26,9 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
   - Uses the fast NodeJS V8 serialize and deserialize tools
 - Smart & Auto Caching System
   - Caches recently accessed/modified data
+  - Checks cache before reading a Shard
   - Expiry Date
+    - Configurable time
     - Automatically removes old data from cache
 - Safe
   - Backup and Restore
@@ -39,6 +41,14 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
     - Safety Dump Backups
   - Dumps
     - Catches Fatal Errors & Creates a Backup
+- Powerful Efficient Methods
+  - Cache first, then reads
+  - Searching
+    - Faceted - by property values
+    - Satisfies - by satisfier boolean function
+    - Keywords - by included keywords
+    - Pattern - by regex
+    - Exact - by exact key
 - Special Properties
   - Each piece of data can have special properties
     - __immutable defines if that piece of data is immutable
@@ -50,7 +60,6 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
 - Debugger
   - Colorful-logging Tool
   - Configurable
-- Powerful Efficient Methods
 - Fully Asynchronous
 - Small Package Size
 - Fully Typed
