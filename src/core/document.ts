@@ -207,7 +207,16 @@ export default class Document<t> {
     );
 
     // cache
-    this.cache.put(key, value, shard);
+    this.cache.put(
+      key,
+      value,
+      {
+        __immutable: shard.writer.data[key].__immutable,
+        __addedDate: shard.writer.data[key].__addedDate,
+        __modifiedDate: shard.writer.data[key].__modifiedDate,
+      },
+      shard
+    );
 
     return true;
   }
@@ -452,15 +461,15 @@ export default class Document<t> {
     return true;
   }
 
-  public async find(key: string): Promise<t | false> {
+  public async findExact(key: string): Promise<t | false> {
     // first check if key exists in any shard
     const shard = await this.getShardByKey(key); /// checks if it is in cache first then if not it calls Shard.writer.read
 
     if (!shard) {
       Debugger.error(
         this.databaseOptions,
-        'Document.find',
-        `Cannot find key in Document "${this.name}" with key "${key}".`
+        'Document.findExact',
+        `Cannot find exact key in Document "${this.name}" with key "${key}".`
       );
 
       return false; // if it does not exist return false as it fails
@@ -472,20 +481,20 @@ export default class Document<t> {
 
     Debugger.log(
       this.databaseOptions,
-      'Document.find',
-      `Found item in Document "${this.name}"'s Shard "${shard.num}".`
+      'Document.findExact',
+      `Found exact item in Document "${this.name}"'s Shard "${shard.num}".`
     );
 
     return item;
   }
 
-  public async findMany(
+  public async findExactMany(
     keys: string[]
   ): Promise<({ key: string; value: t } | false)[]> {
     const results: ({ key: string; value: t } | false)[] = [];
 
     for await (const key of keys) {
-      const success: false | t = await this.find(key);
+      const success: false | t = await this.findExact(key);
       if (success) {
         results.push({ key: key, value: success });
       } else {
@@ -495,7 +504,7 @@ export default class Document<t> {
 
     Debugger.log(
       this.databaseOptions,
-      'Document.findMany',
+      'Document.findExactMany',
       `Found many items in Document "${this.name}".`
     );
 
@@ -571,7 +580,11 @@ export default class Document<t> {
   // loops thru every piece of data in every shard
   public async each(
     cb: (
-      item: { key: string; value: t },
+      item: {
+        key: string;
+        value: t;
+        hiddenProps: KiteTypes.Database.HiddenProps;
+      },
       shard: {
         num: number;
         path: string;
@@ -582,8 +595,10 @@ export default class Document<t> {
       for (const key in shard.writer.data) {
         if (Object.prototype.hasOwnProperty.call(shard.writer.data, key)) {
           const value = shard.writer.data[key].value;
+          const hiddenProps: KiteTypes.Database.HiddenProps =
+            shard.writer.data[key];
           await cb(
-            { key, value },
+            { key, value, hiddenProps },
             {
               num: shard.num,
               path: shard.path,
@@ -597,7 +612,11 @@ export default class Document<t> {
   // loops thru cache
   public async eachCache(
     cb: (
-      item: { key: string; value: t },
+      item: {
+        key: string;
+        value: t;
+        hiddenProps: KiteTypes.Database.HiddenProps;
+      },
       shard: {
         num: number;
         path: string;
@@ -608,7 +627,7 @@ export default class Document<t> {
       if (Object.prototype.hasOwnProperty.call(this.cache.table, key)) {
         const cache = this.cache.table[key];
         await cb(
-          { key, value: cache.value },
+          { key, value: cache.value, hiddenProps: cache.hiddenProps },
           {
             num: cache.shardNum,
             path: cache.shardPath,

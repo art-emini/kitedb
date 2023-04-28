@@ -82,7 +82,9 @@ const myDB = new KiteDB.Database({
     { key: 'jeffery', value: { name: 'jeffery', age: 58 } },
   ]);
 
-  console.log(await myOtherDocument.findMany(['joe', 'dave', 'luke', 'mike']));
+  console.log(
+    await myOtherDocument.findExactMany(['joe', 'dave', 'luke', 'mike'])
+  );
 
   await myOtherDocument.makeImmutable('john');
 
@@ -91,7 +93,7 @@ const myDB = new KiteDB.Database({
   await myOtherDocument.makeMutable('john');
 
   await myOtherDocument.rename('john', 'john doe');
-  console.log(await myOtherDocument.findMany(['john', 'john doe'])); // expect error for finding john as john is renamed to john doe
+  console.log(await myOtherDocument.findExactMany(['john', 'john doe'])); // expect error for finding john as john is renamed to john doe
 
   await myOtherDocument.each(async (item, shard) => {
     console.log(`shard-${shard.num}.kite`, item);

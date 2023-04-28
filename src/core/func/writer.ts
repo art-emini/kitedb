@@ -40,6 +40,11 @@ export default class Writer<t> {
     return this.data[key] ? true : false;
   }
 
+  public async hasValue(dataValue: t): Promise<boolean> {
+    await this.read();
+    return Object.values(this.data).find((v) => v === dataValue) ? true : false;
+  }
+
   public async updateSize() {
     const stats = await stat(this.path);
     this.size = stats.size;

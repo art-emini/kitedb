@@ -7,7 +7,7 @@ import Shard from './core/shard';
 
 export namespace KiteTypes {
   export namespace Database {
-    interface HiddenProps {
+    export interface HiddenProps {
       __immutable?: boolean;
       __addedDate?: number;
       __modifiedDate?: number;
@@ -73,6 +73,8 @@ export namespace KiteTypes {
 
       shardNum: number;
       shardPath: string;
+
+      hiddenProps: KiteTypes.Database.HiddenProps;
 
       added: number;
       accessed: number | undefined;

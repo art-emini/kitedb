@@ -44,7 +44,12 @@ export default class CacheManager<t> {
     return cached ? true : false;
   }
 
-  public put(key: string, value: t, shard: Shard<t>) {
+  public put(
+    key: string,
+    value: t,
+    hiddenProps: KiteTypes.Database.HiddenProps,
+    shard: Shard<t>
+  ) {
     if (this.get(key) === null) {
       this.table[key] = {
         key,
@@ -52,6 +57,8 @@ export default class CacheManager<t> {
 
         shardNum: shard.num,
         shardPath: shard.path,
+
+        hiddenProps: hiddenProps,
 
         added: Date.now(),
         accessed: undefined,
@@ -103,6 +110,17 @@ export default class CacheManager<t> {
       }
     } else {
       return false;
+    }
+  }
+
+  public each(
+    cb: (cached: KiteTypes.CacheManager.CacheTable<t>, key: string) => unknown
+  ) {
+    for (const key in this.table) {
+      if (Object.prototype.hasOwnProperty.call(this.table, key)) {
+        const cached = this.table[key];
+        cb(cached, key);
+      }
     }
   }
 }

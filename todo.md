@@ -42,9 +42,9 @@
 ---------
 
 - [ ] Improve searching
-  - [ ] findValue Search - by its value
+  - [x] findExact Search - by its exact key
   - [ ] findFuzzy Search - similar to query
-  - [ ] findFaceted Search - by SchemaItem properties
+  - [ ] findFaceted Search - by HiddenProps
   - [ ] findKeyword Search - by any key that includes keywords
   - [ ] findPattern Search - by regex or a pattern
 
