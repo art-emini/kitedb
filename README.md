@@ -20,8 +20,8 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
   - Auto/Smart Sharding based on Shard Size
     - Size limit per Shard
 - Scalable
-  - Horizontally Scalable with [PM2](https://pm2.keymetrics.io/) & [Express](https://expressjs.com/)
-  - Horizontally Scalable with File Sharding
+  - Scalable with [PM2](https://pm2.keymetrics.io/) & [Express](https://expressjs.com/)
+  - Scalable with File Sharding
 - V8 Serialization/Deserialization
   - Uses the fast NodeJS V8 serialize and deserialize tools
 - Smart & Auto Caching System
@@ -41,6 +41,7 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
     - Safety Dump Backups
   - Dumps
     - Catches Fatal Errors & Creates a Backup
+    - Dumps the Debugger log into a file
 - Powerful Efficient Methods
   - Cache first, then reads
   - Searching

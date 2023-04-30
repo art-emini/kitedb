@@ -5,7 +5,7 @@ import { KiteTypes } from '../';
 import fileDirExists from '../utils/fileDirExists';
 
 import Collection from './collection';
-import Debugger from './misc/debugger';
+import Debugger, { __debuggerTrace } from './misc/debugger';
 import copyRecursive from '../utils/copyRecursive';
 import Analytics from './misc/analytics';
 
@@ -41,8 +41,8 @@ export default class Database {
         await this.backup(false, { context: 'KiteDB.UNKNOWN', error });
       } else {
         Debugger.fatal('KiteDB.UNKNOWN', error, 'PROCESS EXITING');
+        process.exit(1);
       }
-      process.exit(1);
     });
   }
 
@@ -210,6 +210,14 @@ export default class Database {
       `Database was successfully backed up into ${dir}.`
     );
 
+    // create dump log file if is dump
+    if (__dump) {
+      await writeFile(
+        join(dir, '/DEBUGGER_TRACE_DUMP.json'),
+        JSON.stringify(__debuggerTrace, null, 2)
+      );
+    }
+
     // check if max backups was reached
     if (this.options.backup.maxBackups) {
       if (this.__backups.length > this.options.backup.maxBackups) {
@@ -225,6 +233,10 @@ export default class Database {
         // delete dir
         await rm(oldestBackup.dir, { recursive: true, force: true });
       }
+    }
+
+    if (__dump) {
+      process.exit(1);
     }
 
     return true;

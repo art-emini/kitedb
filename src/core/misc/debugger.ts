@@ -1,12 +1,17 @@
 import chalk from 'chalk';
 import { KiteTypes } from '../..';
 
+export const __debuggerTrace: unknown[][] = [];
+
 const Debugger = {
   log(
     options: KiteTypes.Database.Options,
     context: string,
     ...messages: unknown[]
   ) {
+    // save to trace no matter the options in case dump occurs
+    __debuggerTrace.push([`KiteDB.${context} || LOG: `, ...messages]);
+
     if (!options.debugging?.logs) {
       return;
     }
@@ -22,6 +27,9 @@ const Debugger = {
     context: string,
     ...messages: unknown[]
   ) {
+    // save to trace no matter the options in case dump occurs
+    __debuggerTrace.push([`KiteDB.${context} || WARN: `, ...messages]);
+
     if (!options.debugging?.warnings) {
       return;
     }
@@ -37,6 +45,9 @@ const Debugger = {
     context: string,
     ...messages: unknown[]
   ) {
+    // save to trace no matter the options in case dump occurs
+    __debuggerTrace.push([`KiteDB.${context} || ERROR: `, ...messages]);
+
     if (!options.debugging?.errors) {
       return;
     }
@@ -48,6 +59,9 @@ const Debugger = {
   },
 
   fatal(context: string, ...messages: unknown[]) {
+    // save to trace no matter the options in case dump occurs
+    __debuggerTrace.push([`KiteDB.${context} || FATAL: `, ...messages]);
+
     console.log(
       chalk.whiteBright.bold.bgRedBright('* KITEDB FATAL *'),
       chalk.white.bgRed.bold.italic(
