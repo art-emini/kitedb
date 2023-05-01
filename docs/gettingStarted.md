@@ -5,6 +5,7 @@ Welcome to the KiteDB Documentation Getting Started Page!
 | [Home](index.md) |
 [Simple Examples](../examples/index.md) |
 [API](api.md) |
+[Scaling](scaling.md) |
 
 ## Getting Started
 
@@ -180,6 +181,7 @@ await users.remove('someRandomGibberishUserIDHere');
 ### Misc
 
 You can expand these basics into any uses such as making an Express API to create users & pets & scaling the server with [PM2](https://pm2.keymetrics.io/).
+Check out the [scaling docs](scaling.md) for more info.
 
 For a basic scalable Express server using PM2, look at [this example](../examples/express/index.ts).
 This example shows *super* basic user authentication using Express & PM2 for scaling.

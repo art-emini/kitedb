@@ -5,21 +5,26 @@ Welcome to the KiteDB Documentation API Page!
 | [Home](./index.md) |
 [Getting Started](gettingStarted.md) |
 [Simple Examples](../examples/index.md) |
+[Scaling](scaling.md) |
 
 ## Table of Contents
 
 - [KiteDB Documentation // API](#kitedb-documentation--api)
   - [Table of Contents](#table-of-contents)
+  - [What is a Document-Oriented Database](#what-is-a-document-oriented-database)
+  - [KiteDB Structure](#kitedb-structure)
+  - [Scaling](#scaling)
   - [Main Exports](#main-exports)
     - [KiteDB](#kitedb)
     - [KiteTypes](#kitetypes)
   - [Database](#database)
+    - [Database Constructor](#database-constructor)
     - [Database Properties](#database-properties)
+      - [Database options](#database-options)
       - [Database collections](#database-collections)
       - [Database isLoaded](#database-isloaded)
       - [Database \_\_backups](#database-__backups)
       - [Database analytics](#database-analytics)
-    - [Database Constructor](#database-constructor)
     - [Database Methods](#database-methods)
       - [Database load](#database-load)
       - [Database backup](#database-backup)
@@ -31,19 +36,59 @@ Welcome to the KiteDB Documentation API Page!
       - [Database removeCollections](#database-removecollections)
   - [Collection](#collection)
     - [Collection Constructor](#collection-constructor)
+    - [Collection Properties](#collection-properties)
+      - [Collection name](#collection-name)
+      - [Collection path](#collection-path)
+      - [Collection databaseOptions](#collection-databaseoptions)
+      - [Collection cacheOptions](#collection-cacheoptions)
+      - [Collection documents](#collection-documents)
     - [Collection Methods](#collection-methods)
       - [Collection load](#collection-load)
       - [Collection document](#collection-document)
       - [Collection getDocument](#collection-getdocument)
-      - [Collection getDocumentIndex](#collection-getdocumentindex)
+      - [Collection getCollectionIndex](#collection-getcollectionindex)
       - [Collection removeDocument](#collection-removedocument)
       - [Collection removeDocuments](#collection-removedocuments)
   - [Document](#document)
+    - [Document Constructor](#document-constructor)
+    - [Document Properties](#document-properties)
+      - [Document name](#document-name)
+      - [Document path](#document-path)
+      - [Document databaseOptions](#document-databaseoptions)
+      - [Document cacheOptions](#document-cacheoptions)
+      - [Document shards](#document-shards)
+      - [Document cache](#document-cache)
+    - [Document Methods](#document-methods)
   - [Shard](#shard)
   - [Writer](#writer)
   - [CacheManager](#cachemanager)
   - [Analytics](#analytics)
   - [Debugger](#debugger)
+
+## What is a Document-Oriented Database
+
+A document-oriented database is a database that stores information in documents.
+
+## KiteDB Structure
+
+The structure of a KiteDB Database is as follows:
+
+- Database Root/
+  - Collection/
+    - Document/
+      - shard-0.kite
+      - shard-1.kite
+      - shard-*.kite
+      - ...
+    - ...
+  - Collection/
+    - Document/
+      - ...
+    - ...
+
+Collections & Documents are both folders & data is stored in a Document's Shards.
+
+## [Scaling](scaling.md)
 
 ## Main Exports
 
@@ -174,7 +219,29 @@ export namespace KiteTypes {
 
 ## Database
 
+### Database Constructor
+
+Creates a new Database instance.
+
+```ts
+
+constructor(
+  public readonly options: KiteTypes.Database.Options // Database config
+)
+
+```
+
 ### Database Properties
+
+#### Database options
+
+The option config object.
+
+```ts
+
+public readonly options: KiteTypes.Database.Options;
+
+```
 
 #### Database collections
 
@@ -213,18 +280,6 @@ An Analytics instance.
 ```ts
 
 public analytics: Analytics;
-
-```
-
-### Database Constructor
-
-Creates a new Database instance.
-
-```ts
-
-constructor(
-  public readonly options: KiteTypes.Database.Options // Database config
-)
 
 ```
 
@@ -338,21 +393,225 @@ public async removeCollections(
 
 ### Collection Constructor
 
+Creates a new Collection instance.
+
+```ts
+
+constructor(
+  public readonly name: string, // name of Collection
+  public readonly path: string, // path of Collection folder in Database root
+  public readonly databaseOptions: KiteTypes.Database.Options, // Database.options
+  public readonly cacheOptions: KiteTypes.CacheManager.Options // CacheManager option config object which is passed down to created/added Documents
+)
+
+```
+
+### Collection Properties
+
+#### Collection name
+
+The Collection name.
+
+```ts
+
+public readonly name: string;
+
+```
+
+#### Collection path
+
+The path to the folder in the Database root.
+
+```ts
+
+public readonly path: string;
+
+```
+
+#### Collection databaseOptions
+
+The Database option config object.
+
+```ts
+
+public databaseOptions: KiteTypes.Database.Options;
+
+```
+
+#### Collection cacheOptions
+
+The CacheManager option config object, passed to created Documents.
+
+```ts
+
+public readonly cacheOptions: KiteTypes.CacheManager.Options
+
+```
+
+#### Collection documents
+
+Array of all added/loaded Documents in the Collection that exist.
+
+```ts
+
+public documents: Document<unknown>[];
+
+```
+
 ### Collection Methods
 
 #### Collection load
 
+This method is called by Database.load, loads Documents from disk into the Collection.
+
+```ts
+
+
+public async load(): Promise<void>;
+
+```
+
 #### Collection document
+
+This method creates/adds a Document to the Collection.
+Creates a directory in the Collection path, if does not already exist.
+
+```ts
+
+public async document<t>( // takes a schema to follow for the Document
+  name: string, // name of the Document
+): Promise<Document<t>> // returns a Document instance
+
+```
 
 #### Collection getDocument
 
-#### Collection getDocumentIndex
+This method retrieves a Document instance or null based on a passed Document name.
+
+```ts
+
+public async getDocument<t>(
+  name: string // name of the Document to find and get
+): Promise<Document | null> // returns a Document instance or null if does not exist
+
+```
+
+#### Collection getCollectionIndex
+
+This method retrieves the index of a Document in Collection.documents array or null based on a passed Document name.
+
+```ts
+
+public async getDocumentIndex(
+  name: string // name of the Document to find its index
+): Promise<number | null> // returns the index of a Document in Collection.documents array or null if does not exist
+
+```
 
 #### Collection removeDocument
 
+This method removes/deletes a Document from Collection.documents & its directory & contents from Collection.path.
+
+```ts
+
+public async removeDocument(
+  name: string // find & get Document by name and remove/delete it
+): Promise<boolean> // returns a success boolean
+
+```
+
 #### Collection removeDocuments
 
+This method removes/deletes many Documents from Collection.documents & its directory & contents from Collection.path.
+
+```ts
+
+public async removeDocument(
+  names: string[] // find & get Documents by name and remove/delete them
+): Promise<boolean[]> // returns a success boolean array
+
+```
+
 ## Document
+
+### Document Constructor
+
+Creates a new Document instance. Class takes a generic for the schema.
+
+```ts
+
+constructor(
+  public readonly name: string, // name of Document
+  public readonly path: string, // path of Document folder in Collection path
+  public readonly databaseOptions: KiteTypes.Database.Options, // Database.options
+  public readonly cacheOptions: KiteTypes.CacheManager.Options // CacheManager option config object
+)
+
+```
+
+### Document Properties
+
+#### Document name
+
+The Document name.
+
+```ts
+
+public readonly name: string;
+
+```
+
+#### Document path
+
+The path to the folder in the Collection path.
+
+```ts
+
+public readonly path: string;
+
+```
+
+#### Document databaseOptions
+
+The Database option config object.
+
+```ts
+
+public databaseOptions: KiteTypes.Database.Options;
+
+```
+
+#### Document cacheOptions
+
+The CacheManager option config object.
+
+```ts
+
+public readonly cacheOptions: KiteTypes.CacheManager.Options
+
+```
+
+#### Document shards
+
+Array of all added/loaded Shards in the Document that exist.
+
+```ts
+
+public shards: Shard<t>[];
+
+```
+
+#### Document cache
+
+A CacheManager instance for caching.
+
+```ts
+
+public cache: CacheManager<t>;
+
+```
+
+### Document Methods
 
 ## Shard
 
