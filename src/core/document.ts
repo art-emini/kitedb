@@ -26,7 +26,7 @@ export default class Document<t> {
     );
   }
 
-  // creates shards from already existing .kite files apart of the document, called in Collection.document()
+  // creates shards from already existing .kite files apart of the document, called in Database.load
   public async load() {
     const files = await readdir(this.path);
 
@@ -543,22 +543,33 @@ export default class Document<t> {
 
   public async searchKeywords(
     keywords: string[],
-    mustHaveAll?: boolean
+    mustHaveAll?: boolean,
+    matchCase = false
   ): Promise<t[]> {
     return await this.searchSatisfies(async (item) => {
       if (mustHaveAll) {
-        return keywords.every((keyword) => item.key.includes(keyword));
+        if (matchCase) {
+          return keywords.every((keyword) => item.key.includes(keyword));
+        } else {
+          return keywords.every((keyword) =>
+            item.key.toLowerCase().includes(keyword)
+          );
+        }
       }
 
       for await (const keyword of keywords) {
-        return item.key.includes(keyword);
+        if (matchCase) {
+          return item.key.includes(keyword);
+        } else {
+          return item.key.toLowerCase().includes(keyword);
+        }
       }
 
       return false;
     });
   }
 
-  public async searchPattern(regex: RegExp) {
+  public async searchPattern(regex: RegExp): Promise<t[]> {
     return await this.searchSatisfies(async (item) => {
       return regex.test(item.key);
     });

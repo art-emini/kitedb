@@ -59,6 +59,32 @@ Welcome to the KiteDB Documentation API Page!
       - [Document shards](#document-shards)
       - [Document cache](#document-cache)
     - [Document Methods](#document-methods)
+      - [Document load](#document-load)
+      - [Document autoShard](#document-autoshard)
+      - [Document shard](#document-shard)
+      - [Document getShardByNum](#document-getshardbynum)
+      - [Document getShardByKey](#document-getshardbykey)
+      - [Document getSmallestShard](#document-getsmallestshard)
+      - [Document getBiggestShard](#document-getbiggestshard)
+      - [Document getShardsAscendingSize](#document-getshardsascendingsize)
+      - [Document add](#document-add)
+      - [Document addMany](#document-addmany)
+      - [Document remove](#document-remove)
+      - [Document removeMany](#document-removemany)
+      - [Document modify](#document-modify)
+      - [Document modifyMany](#document-modifymany)
+      - [Document rename](#document-rename)
+      - [Document modifyAndRename](#document-modifyandrename)
+      - [Document keyExists](#document-keyexists)
+      - [Document searchExact](#document-searchexact)
+      - [Document searchExactMany](#document-searchexactmany)
+      - [Document searchFaceted](#document-searchfaceted)
+      - [Document searchSatisfies](#document-searchsatisfies)
+      - [Document searchKeywords](#document-searchkeywords)
+      - [Document searchPattern](#document-searchpattern)
+      - [Document makeImmutable](#document-makeimmutable)
+      - [Document makeMutable](#document-makemutable)
+      - [Document each](#document-each)
   - [Shard](#shard)
   - [Writer](#writer)
   - [CacheManager](#cachemanager)
@@ -612,6 +638,338 @@ public cache: CacheManager<t>;
 ```
 
 ### Document Methods
+
+#### Document load
+
+This method is called by Database.load, loads Shards from disk into the Document.
+
+```ts
+
+
+public async load(): Promise<void>;
+
+```
+
+#### Document autoShard
+
+This method checks all each Shard in Document.shards to check if their size exceeds Database.config.autoSharding.maxShardSize(MB).
+If a Shard does exceed its max size, then the shard is capped and another Shard is created.
+If a Shard is already capped then becomes less than the max size, the Shard.capped property becomes false.
+Only called if Database.config.autoSharding.enabled is truthy.
+
+```ts
+
+public async autoShard(): Promise<void>;
+
+```
+
+#### Document shard
+
+This method creates another Shard instance and Shard file to the Document.path folder, if it does not already exist.
+
+```ts
+
+public async shard(
+  preexistingName?: string, // do not pass manually, this is passed on Database.load
+  __isLoad = false, // do not pass manually, this is passed on Database.load
+  __auto = false // do not pass manually, this is passed on Document.autoShard
+): Promise<Shard<t>> // returns a Shard instance
+
+```
+
+#### Document getShardByNum
+
+This method finds and gets a Shard by its Shard.num property.
+
+```ts
+
+public async getShardByNum(
+  num: number // Shard.num
+): Promise<Shard<t> | null>; // returns a Shard or null if not found
+
+```
+
+#### Document getShardByKey
+
+This method finds and gets a Shard by searching in Shard.writer.data property for a data key.
+
+```ts
+
+public async getShardByKey(
+  dataKey: string // data key
+): Promise<Shard<t> | null>; // returns a Shard or null if not found
+
+```
+
+#### Document getSmallestShard
+
+This method returns the Shard with the smallest file size.
+
+```ts
+
+public async getSmallestShard(): Promise<Shard<t>>; // returns smallest Shard by file size
+
+```
+
+#### Document getBiggestShard
+
+This method returns the Shard with the biggest file size.
+
+```ts
+
+public async getBiggestShard(): Promise<Shard<t>>; // returns biggest Shard by file size
+
+```
+
+#### Document getShardsAscendingSize
+
+This method returns the Document.shards property but sorted in an ascending order by the Shard file size.
+
+```ts
+
+public async getShardsAscendingSize(): Promise<Shard<t>[]>; // returns  Shard array by ascending file size
+
+```
+
+#### Document add
+
+This method adds a key-value pair to the smallest Shard, if key does not already exist.
+
+```ts
+
+public async add(
+  key: string, // key
+  value: t // value
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Document addMany
+
+This method adds an array of key-value pairs to the smallest Shard, if key does not already exist.
+
+```ts
+
+public async addMany(
+  items: { key: string; value: t }[] // array of key-value pairs to add
+): Promise<{ key: string; success: boolean }[]> // returns an array of objects containing the key and a success boolean
+
+```
+
+#### Document remove
+
+This method remove a key-value pair, by key, from the Shard its located in, if key does exist.
+
+```ts
+
+public async remove(
+  key: string // key of key-value pair to find and remove
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Document removeMany
+
+This method remove a key-value pair, by key, from the Shard its located in, if key does exist.
+
+```ts
+
+public async removeMany(
+  keys: string[] // array of keys of key-value pairs to find and remove
+): Promise<{ key: string; success: boolean }[]> // returns an array of objects containing the key and a success boolean
+
+```
+
+#### Document modify
+
+This method finds a key-value pair, by key, and changes its value.
+
+```ts
+
+public async modify(
+  key: string, // key
+  newValue: t // new value to set
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Document modifyMany
+
+This method finds an array of key-value pair, by keys, and changes their values.
+
+```ts
+
+public async modifyMany(
+  items: { key: string; newValue: t }[] // array of objects containing the key & the new value to set
+): Promise<{ key: string; success: boolean }[]> // returns an array of objects containing the key and a success boolean
+
+```
+
+#### Document rename
+
+This method renames a key to a new key.
+
+```ts
+
+public async rename(
+  oldKey: string, // key to find
+  newKey: string // new key
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Document modifyAndRename
+
+This calls Document.modify then Document.rename.
+
+```ts
+
+public async modifyAndRename(
+  oldKey: string, // key to find
+  newKey: string, // new key
+  newValue: t // new value to set
+): Promise<[resModify: boolean, resRename: boolean]> // returns a success array in which [0] is the result boolean of the modification, and [1] is the result of the renaming
+
+```
+
+#### Document keyExists
+
+This method checks if a key exists in any of the Document's Shards.
+
+```ts
+
+public async keyExists(
+  key: string // key to check
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Document searchExact
+
+This method searches & gets a value by the exact key.
+
+```ts
+
+public async searchExact(
+  key: string // exact key to search for
+): Promise<t | false> // returns value or false if it could not be found
+
+```
+
+#### Document searchExactMany
+
+This method searches & gets values by an array of exact keys.
+
+```ts
+
+public async searchExactMany(
+  keys: string[] // exact keys to search for
+): Promise<({ key: string; value: t } | false)[]> // returns an array of key-value pairs & false
+
+```
+
+#### Document searchFaceted
+
+This method searches for value properties and returns those data values.
+
+```ts
+
+public async searchFaceted(
+  propKey: keyof t, // property to search for
+  value: unknown // what the value of that property must be
+): Promise<t[]> // returns an array of data values
+
+```
+
+#### Document searchSatisfies
+
+This method searches based on a passed satisfier boolean function.
+
+```ts
+
+public async searchSatisfies(
+  satisfier: ( // satisfier function
+    item: { // each item in the Document
+      key: string; // key of item
+      value: t; // value of item
+      hiddenProps: KiteTypes.Database.HiddenProps; // hiddenProps of item
+    }
+  ) => Promise<boolean> // satisfier must return an Promise that returns a boolean
+): Promise<t[]> // returns an array of data values that satisfy the satisfier
+
+```
+
+#### Document searchKeywords
+
+This method searches for values based on keys that include an array of keywords.
+
+```ts
+
+public async searchKeywords(
+  keywords: string[], // keywords to search by
+  mustHaveAll?: boolean, // determines if the key must include all passed keywords
+  matchCase = false // determines if letter case matters, defaults to false
+): Promise<t[]> // returns an array of data values
+
+```
+
+#### Document searchPattern
+
+This method searches for values by keys that match a regex pattern
+
+```ts
+
+public async searchPattern(
+  regex: RegExp // a RegExp instance to test against
+): Promise<t[]> // returns an array of data values
+
+```
+
+#### Document makeImmutable
+
+This method makes a key-value pair immutable. Only if Database.options.hiddenProps.enableImmutable is truthy.
+
+```ts
+
+public async makeImmutable(
+  key: string // key to search for an make immutable
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Document makeMutable
+
+This method makes a key-value pair mutable. Only if Database.options.hiddenProps.enableImmutable is truthy.
+
+```ts
+
+public async makeMutable(
+  key: string // key to search for an make immutable
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Document each
+
+This method loops thru every piece of data in every Shard, but first checks if it is cached.
+
+```ts
+
+public async each(
+  cb: ( // callback to call for each piece of data
+    item: { // data item
+      key: string; // key of item
+      value: t; // value of item
+      hiddenProps: KiteTypes.Database.HiddenProps; // hiddenProps of item
+    },
+    shard: { // in what Shard is the item located in
+      num: number; // Shard.num
+      path: string; // Shard.path
+    }
+  ) => Promise<unknown> // callback must be async
+): Promise<void>;
+
+```
 
 ## Shard
 
