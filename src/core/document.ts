@@ -251,7 +251,7 @@ export default class Document<t> {
       Debugger.error(
         this.databaseOptions,
         'Document.remove',
-        `Cannot find item to remove item in Document "${this.name}" with key "${key}".`
+        `Cannot locate item to remove item in Document "${this.name}" with key "${key}".`
       );
 
       return false; // if it does not exist return false as it fails
@@ -319,7 +319,7 @@ export default class Document<t> {
       Debugger.error(
         this.databaseOptions,
         'Document.modify',
-        `Cannot find item to modify item in Document "${this.name}" with key "${key}".`
+        `Cannot locate item to modify item in Document "${this.name}" with key "${key}".`
       );
 
       return false; // if it does not exist return false as it fails
@@ -386,7 +386,7 @@ export default class Document<t> {
       Debugger.error(
         this.databaseOptions,
         'Document.rename',
-        `Cannot find key to rename key in Document "${this.name}" with key "${oldKey}".`
+        `Cannot locate key to rename key in Document "${this.name}" with key "${oldKey}".`
       );
 
       return false; // if it does not exist return false as it fails
@@ -461,15 +461,15 @@ export default class Document<t> {
     return true;
   }
 
-  public async findExact(key: string): Promise<t | false> {
+  public async searchExact(key: string): Promise<t | false> {
     // first check if key exists in any shard
     const shard = await this.getShardByKey(key); /// checks if it is in cache first then if not it calls Shard.writer.read
 
     if (!shard) {
       Debugger.error(
         this.databaseOptions,
-        'Document.findExact',
-        `Cannot find exact key in Document "${this.name}" with key "${key}".`
+        'Document.searchExact',
+        `Cannot search exact key in Document "${this.name}" with key "${key}".`
       );
 
       return false; // if it does not exist return false as it fails
@@ -481,20 +481,20 @@ export default class Document<t> {
 
     Debugger.log(
       this.databaseOptions,
-      'Document.findExact',
+      'Document.searchExact',
       `Found exact item in Document "${this.name}"'s Shard "${shard.num}".`
     );
 
     return item;
   }
 
-  public async findExactMany(
+  public async searchExactMany(
     keys: string[]
   ): Promise<({ key: string; value: t } | false)[]> {
     const results: ({ key: string; value: t } | false)[] = [];
 
     for await (const key of keys) {
-      const success: false | t = await this.findExact(key);
+      const success: false | t = await this.searchExact(key);
       if (success) {
         results.push({ key: key, value: success });
       } else {
@@ -504,18 +504,18 @@ export default class Document<t> {
 
     Debugger.log(
       this.databaseOptions,
-      'Document.findExactMany',
+      'Document.searchExactMany',
       `Found many items in Document "${this.name}".`
     );
 
     return results;
   }
 
-  public async findFaceted(key: keyof t, value: unknown): Promise<t[]> {
+  public async searchFaceted(propKey: keyof t, value: unknown): Promise<t[]> {
     const res: t[] = [];
 
     await this.each(async (item) => {
-      if (item.value[key] === value) {
+      if (item.value[propKey] === value) {
         res.push(item.value);
       }
     });
@@ -523,7 +523,7 @@ export default class Document<t> {
     return res;
   }
 
-  public async findSatisfies(
+  public async searchSatisfies(
     satisfier: (item: {
       key: string;
       value: t;
@@ -541,11 +541,11 @@ export default class Document<t> {
     return res;
   }
 
-  public async findKeywords(
+  public async searchKeywords(
     keywords: string[],
     mustHaveAll?: boolean
   ): Promise<t[]> {
-    return await this.findSatisfies(async (item) => {
+    return await this.searchSatisfies(async (item) => {
       if (mustHaveAll) {
         return keywords.every((keyword) => item.key.includes(keyword));
       }
@@ -558,8 +558,8 @@ export default class Document<t> {
     });
   }
 
-  public async findPattern(regex: RegExp) {
-    return await this.findSatisfies(async (item) => {
+  public async searchPattern(regex: RegExp) {
+    return await this.searchSatisfies(async (item) => {
       return regex.test(item.key);
     });
   }
@@ -581,7 +581,7 @@ export default class Document<t> {
       Debugger.error(
         this.databaseOptions,
         'Document.makeImmutable',
-        `Cannot make key immutable, cannot find key in Document "${this.name}" with key "${key}".`
+        `Cannot make key immutable, cannot search key in Document "${this.name}" with key "${key}".`
       );
 
       return false; // if it does not exist return false as it fails
@@ -613,7 +613,7 @@ export default class Document<t> {
       Debugger.error(
         this.databaseOptions,
         'Document.makeMutable',
-        `Cannot make key mutable, cannot find key in Document "${this.name}" with key "${key}".`
+        `Cannot make key mutable, cannot locate key in Document "${this.name}" with key "${key}".`
       );
 
       return false; // if it does not exist return false as it fails

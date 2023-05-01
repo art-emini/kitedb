@@ -19,7 +19,6 @@ export default class Database {
 
   constructor(public readonly options: KiteTypes.Database.Options) {
     // default options
-    this.options = options;
     if (!this.options.debugging) {
       this.options.debugging = {
         logs: false,

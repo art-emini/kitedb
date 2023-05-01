@@ -37,6 +37,7 @@ const db = new KiteDB.Database({
   backup: {
     root: join(__dirname, './myBackup/'),
     autoBackupInterval: 30 * 1000, // every 30 seconds, backup
+    dump: true,
   },
 });
 
@@ -84,7 +85,7 @@ const db = new KiteDB.Database({
   app.post('/login', async (req, res) => {
     const body: Schema = req.body;
 
-    const user = await credentials.find(body.username);
+    const user = await credentials.searchExact(body.username);
 
     if (user) {
       const success = compareHashPassword(body.password, user.password);

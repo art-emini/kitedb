@@ -45,6 +45,7 @@ const myDB = new KiteDB.Database({
     root: join(__dirname, './myBackups/'),
     // autoBackupInterval: 1 * 60 * 60 * 1000, // every one hour
     maxBackups: 3,
+    dump: true,
   },
 
   hiddenProps: {
@@ -85,7 +86,7 @@ const myDB = new KiteDB.Database({
   ]);
 
   console.log(
-    await myOtherDocument.findExactMany(['joe', 'dave', 'luke', 'mike'])
+    await myOtherDocument.searchExactMany(['joe', 'dave', 'luke', 'mike'])
   );
 
   await myOtherDocument.makeImmutable('john');
@@ -95,26 +96,29 @@ const myDB = new KiteDB.Database({
   await myOtherDocument.makeMutable('john');
 
   await myOtherDocument.rename('john', 'john doe');
-  console.log(await myOtherDocument.findExactMany(['john', 'john doe'])); // expect error for finding john as john is renamed to john doe
+  console.log(await myOtherDocument.searchExactMany(['john', 'john doe'])); // expect error for finding john as john is renamed to john doe
 
   await myOtherDocument.each(async (item, shard) => {
     console.log(`shard-${shard.num}.kite`, item);
   });
 
-  const facetedSearchTest = await myOtherDocument.findFaceted('age', 31); // age is 31
+  const facetedSearchTest = await myOtherDocument.searchFaceted('age', 31); // age is 31
   console.log('faceted search test: ', facetedSearchTest);
 
-  const findSatisfiesTest = await myOtherDocument.findSatisfies(
+  const findSatisfiesTest = await myOtherDocument.searchSatisfies(
     async (item) => {
       return item.value.age >= 50; // older or equal to 50
     }
   );
   console.log('satisfies search test: ', findSatisfiesTest);
 
-  const findKeywordsTest = await myOtherDocument.findKeywords(['j', 'y'], true); // boolean states that key must include all keywords
+  const findKeywordsTest = await myOtherDocument.searchKeywords(
+    ['j', 'y'],
+    true
+  ); // boolean states that key must include all keywords
   console.log('keywords search test: ', findKeywordsTest);
 
-  const findPattenTest = await myOtherDocument.findPattern(RegExp(/^j/)); // starts with j
+  const findPattenTest = await myOtherDocument.searchPattern(RegExp(/^j/)); // starts with j
   console.log('pattern search test: ', findPattenTest);
 
   console.timeEnd('normal timer');

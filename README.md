@@ -32,6 +32,7 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
     - Automatically removes old data from cache
 - Safe
   - Backup and Restore
+    - Replication
     - Backup entire Database
     - Restore specific / latest Backup
     - Many backups supported
@@ -44,11 +45,12 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
     - Dumps the Debugger log into a file
 - Powerful Efficient Methods
   - Cache first, then reads
-  - Searching
+  - Mass additions, removals, modifications, etc
+  - Advanced Searching Methods
     - Faceted - by property values
     - Satisfies - by satisfier boolean function
     - Keywords - by included keywords
-    - Pattern - by regex
+    - Pattern - by regex key matching
     - Exact - by exact key
 - Special Properties
   - Each piece of data can have special properties
@@ -65,15 +67,9 @@ A fast, small, simple, scalable document-oriented database for NodeJS.
 - Small Package Size
 - Fully Typed
 
-## [Docs](docs/documentation.md)
+## [Docs](docs/index.md)
 
-## Examples
-
-- [Simple Scalable PM2 Express Server User Auth](examples/express/index.ts)
-  - Start with `npm run test:express` / `yarn test:express` / `pm2 start examples/express/index.ts -i max`
-    - PM2 must have typescript integration installed globally
-- [Basic Database & Stress Test](examples/basic/index.ts)
-  - Start with `npm run test:basic` / `yarn test:basic` / `ts-node examples/basic/index.ts`
+## [Examples](examples/index.md)
 
 ## Download
 

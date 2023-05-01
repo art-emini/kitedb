@@ -29,7 +29,6 @@
     "docs/",
     "release",
     "webpack.config.js",
-    "webpack.window.config.js",
-    "test/**/*"
+    "webpack.window.config.js"
   ]
 }

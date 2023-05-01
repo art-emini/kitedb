@@ -1,7 +1,9 @@
 import Collection from './core/collection';
 import Database from './core/database';
 import Document from './core/document';
+import CacheManager from './core/func/cacheManager';
 import Writer from './core/func/writer';
+import Analytics from './core/misc/analytics';
 import Debugger from './core/misc/debugger';
 import Shard from './core/shard';
 
@@ -67,7 +69,7 @@ export namespace KiteTypes {
   }
 
   export namespace CacheManager {
-    export interface CacheTable<t> {
+    export interface CacheTableItem<t> {
       key: string;
       value: t;
 
@@ -98,9 +100,11 @@ const KiteDB = {
   },
   Func: {
     Writer: Writer,
+    CacheManager: CacheManager,
   },
   Misc: {
     Debugger: Debugger,
+    Analytics: Analytics,
   },
 };
 

@@ -3,7 +3,7 @@ import Debugger from '../misc/debugger';
 import Shard from '../shard';
 
 export default class CacheManager<t> {
-  public table: Record<string, KiteTypes.CacheManager.CacheTable<t>> = {};
+  public table: Record<string, KiteTypes.CacheManager.CacheTableItem<t>> = {};
 
   public expiryClock: unknown | number;
 
@@ -114,7 +114,10 @@ export default class CacheManager<t> {
   }
 
   public each(
-    cb: (cached: KiteTypes.CacheManager.CacheTable<t>, key: string) => unknown
+    cb: (
+      cached: KiteTypes.CacheManager.CacheTableItem<t>,
+      key: string
+    ) => unknown
   ) {
     for (const key in this.table) {
       if (Object.prototype.hasOwnProperty.call(this.table, key)) {
