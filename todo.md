@@ -3,4 +3,4 @@
 ## Core
 
 - [ ] Readme
-- [ ] Docs
+- [x] Docs

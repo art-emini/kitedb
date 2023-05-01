@@ -108,8 +108,36 @@ Welcome to the KiteDB Documentation API Page!
       - [Writer hasValue](#writer-hasvalue)
       - [Writer updateSize](#writer-updatesize)
   - [CacheManager](#cachemanager)
+    - [CacheManager Constructor](#cachemanager-constructor)
+    - [CacheManager Properties](#cachemanager-properties)
+      - [CacheManager documentPath](#cachemanager-documentpath)
+      - [CacheManager databaseOptions](#cachemanager-databaseoptions)
+      - [CacheManager options](#cachemanager-options)
+      - [CacheManager table](#cachemanager-table)
+      - [CacheManager expiryClock](#cachemanager-expiryclock)
+    - [CacheManager Methods](#cachemanager-methods)
+      - [CacheManager get](#cachemanager-get)
+      - [CacheManager has](#cachemanager-has)
+      - [CacheManager put](#cachemanager-put)
+      - [CacheManager delete](#cachemanager-delete)
+      - [CacheManager modify](#cachemanager-modify)
+      - [CacheManager rename](#cachemanager-rename)
+      - [CacheManager check](#cachemanager-check)
+      - [CacheManager each](#cachemanager-each)
   - [Analytics](#analytics)
-  - [Debugger](#debugger)
+    - [Analytics Constructor](#analytics-constructor)
+    - [Analytics Properties](#analytics-properties)
+      - [Analytics root](#analytics-root)
+    - [Analytics Methods](#analytics-methods)
+      - [Analytics cpuUsage](#analytics-cpuusage)
+      - [Analytics cpuCount](#analytics-cpucount)
+      - [Analytics memTotal](#analytics-memtotal)
+      - [Analytics memUsage](#analytics-memusage)
+      - [Analytics memFree](#analytics-memfree)
+      - [Analytics netstat](#analytics-netstat)
+      - [Analytics os](#analytics-os)
+      - [Analytics uptime](#analytics-uptime)
+      - [Analytics rootSize](#analytics-rootsize)
 
 ## What is a Document-Oriented Database
 
@@ -1178,6 +1206,290 @@ public async updateSize(): Promise<void>;
 
 ## CacheManager
 
+### CacheManager Constructor
+
+Creates a new CacheManager instance. Class takes a generic for the schema.
+
+```ts
+
+constructor(
+  public readonly documentPath: string, // Document.path
+  public readonly databaseOptions: KiteTypes.Database.Options, // Database.options
+  public readonly options: KiteTypes.CacheManager.Options // CacheManager options config object
+)
+
+```
+
+### CacheManager Properties
+
+#### CacheManager documentPath
+
+This property is a reference to its Document's path property.
+
+```ts
+
+public readonly documentPath: string;
+
+```
+
+#### CacheManager databaseOptions
+
+The Database option config object.
+
+```ts
+
+public readonly databaseOptions: KiteTypes.Database.Options;
+
+```
+
+#### CacheManager options
+
+The config options object. Configuration.
+
+```ts
+
+public readonly options: KiteTypes.CacheManager.Options;
+
+```
+
+#### CacheManager table
+
+The cache table, holds all cache entries.
+
+```ts
+
+public table: Record<string, KiteTypes.CacheManager.CacheTableItem<t>>;
+
+```
+
+#### CacheManager expiryClock
+
+This property is a reference to the setInterval which called CacheManager.check every minute or by passed options.
+
+```ts
+
+public expiryClock: unknown | number;
+
+```
+
+### CacheManager Methods
+
+#### CacheManager get
+
+This method returns an entry based on key, if exists.
+
+```ts
+
+public get(key: string): KiteTypes.CacheManager.CacheTableItem<t> | null;
+
+```
+
+#### CacheManager has
+
+This method returns a boolean based on if entry exists by key.
+
+```ts
+
+public has(key: string): boolean;
+
+```
+
+#### CacheManager put
+
+This method adds an entry to the CacheManager.table.
+
+```ts
+
+public put(
+  key: string, // key
+  value: t, // value
+  hiddenProps: KiteTypes.Database.HiddenProps, // hidden props
+  shard: Shard<t> // where item exists
+): void;
+
+```
+
+#### CacheManager delete
+
+This method checks if the table has an entry based on a key, then deletes that entry, if exists.
+
+```ts
+
+public delete(
+  key: string // key to search and delete entry by
+): void;
+
+```
+
+#### CacheManager modify
+
+This method gets an entry by key then changes its value.
+
+```ts
+
+public modify(
+  key: string,  // key
+  newValue: t // new value to set
+): void;
+
+```
+
+#### CacheManager rename
+
+This method renames a key to a new key.
+
+```ts
+
+public rename(
+  oldKey: string, // key to find entry by
+  newKey: string // new key to rename by
+): boolean; // returns a success boolean
+
+```
+
+#### CacheManager check
+
+This method checks an entry by key if its expiry time has already passed and if so, the entry gets deleted. This method gets called automatically by the CacheManager.expiryClock.
+
+```ts
+
+public check(
+  key: string // key to check
+): boolean; // return a boolean based on if item was deleted or not
+
+```
+
+#### CacheManager each
+
+This method loops thru each entry and runs a callback.
+
+```ts
+
+public each(
+  cb: ( // callback to call on each entry
+    cached: KiteTypes.CacheManager.CacheTableItem<t>, // entry
+    key: string // entry key
+  ) => unknown // callback can return anything
+): void;
+
+```
+
 ## Analytics
 
-## Debugger
+Analytics uses the library `node-os-utils`.
+
+### Analytics Constructor
+
+Creates a new Analytics instance.
+
+```ts
+
+constructor(
+  public root: string // Database.options.root
+)
+
+```
+
+### Analytics Properties
+
+#### Analytics root
+
+This property is a reference to Database.options.root.
+
+```ts
+
+public root: string;
+
+```
+
+### Analytics Methods
+
+#### Analytics cpuUsage
+
+This method returns the system cpu usage.
+
+```ts
+
+ public async cpuUsage(): Promise<number>;
+
+```
+
+#### Analytics cpuCount
+
+This method returns the system cpu count.
+
+```ts
+
+public async cpuCount(): Promise<number>;
+
+```
+
+#### Analytics memTotal
+
+This method returns the system total amount of memory.
+
+```ts
+
+public async memTotal(): Promise<number>;
+
+```
+
+#### Analytics memUsage
+
+This method returns the system amount of memory being used.
+
+```ts
+
+public async memUsage(): Promise<number>
+
+```
+
+#### Analytics memFree
+
+This method returns the system amount of memory free.
+
+```ts
+
+public async memFree(): Promise<number>
+
+```
+
+#### Analytics netstat
+
+This method returns the stats of the system's network.
+
+```ts
+
+public async netstat(): Promise<string | osu.NetStatMetrics>;
+
+```
+
+#### Analytics os
+
+This method returns the system's operating system.
+
+```ts
+
+public async os(): Promise<string>;
+
+```
+
+#### Analytics uptime
+
+This method returns the system's uptime.
+
+```ts
+
+public async uptime(): Promise<number>;
+
+```
+
+#### Analytics rootSize
+
+This method returns the size of the Database.root (size of the Database) in bytes.
+
+```ts
+
+public async rootSize(): Promise<number>;
+
+```

@@ -1,8 +1,8 @@
 # ![KiteDB](global/kitedb.png)
 
-***NOT COMPLETE DO NOT USE IN PROD OR DEV***
+**[*Docs*](#docs)**
 
-A fast, small, simple, scalable document-oriented database for NodeJS.
+A fast, small, simple, scalable, document-oriented database for NodeJS.
 
 ## Features
 

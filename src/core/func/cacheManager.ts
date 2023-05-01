@@ -50,7 +50,7 @@ export default class CacheManager<t> {
     hiddenProps: KiteTypes.Database.HiddenProps,
     shard: Shard<t>
   ) {
-    if (this.get(key) === null) {
+    if (!this.has(key)) {
       this.table[key] = {
         key,
         value,
@@ -69,7 +69,7 @@ export default class CacheManager<t> {
   }
 
   public delete(key: string) {
-    if (this.get(key)) {
+    if (this.has(key)) {
       delete this.table[key];
     }
   }
