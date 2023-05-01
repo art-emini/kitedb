@@ -86,7 +86,27 @@ Welcome to the KiteDB Documentation API Page!
       - [Document makeMutable](#document-makemutable)
       - [Document each](#document-each)
   - [Shard](#shard)
+    - [Shard Constructor](#shard-constructor)
+    - [Shard Properties](#shard-properties)
+      - [Shard num](#shard-num)
+      - [Shard path](#shard-path)
+      - [Shard databaseOptions](#shard-databaseoptions)
+      - [Shard writer](#shard-writer)
+      - [Shard capped](#shard-capped)
   - [Writer](#writer)
+    - [Writer Constructor](#writer-constructor)
+    - [Writer Properties](#writer-properties)
+      - [Writer path](#writer-path)
+      - [Writer databaseOptions](#writer-databaseoptions)
+      - [Writer data](#writer-data)
+      - [Writer size](#writer-size)
+      - [Writer sizeMB](#writer-sizemb)
+    - [Writer Methods](#writer-methods)
+      - [Writer write](#writer-write)
+      - [Writer read](#writer-read)
+      - [Writer hasKey](#writer-haskey)
+      - [Writer hasValue](#writer-hasvalue)
+      - [Writer updateSize](#writer-updatesize)
   - [CacheManager](#cachemanager)
   - [Analytics](#analytics)
   - [Debugger](#debugger)
@@ -973,7 +993,188 @@ public async each(
 
 ## Shard
 
+### Shard Constructor
+
+Creates a new Shard instance. Class takes a generic for the schema.
+
+```ts
+
+constructor(
+  public readonly num: number, // index of Shard in its Document.shards
+  public readonly path: string, // path of Shard file
+  public readonly databaseOptions: KiteTypes.Database.Options, // Database.options
+)
+
+```
+
+### Shard Properties
+
+#### Shard num
+
+This property is the index of the Shard in its Document.shards array.
+
+```ts
+
+public readonly num: number;
+
+```
+
+#### Shard path
+
+This property is the file path of which the Shard's data is stored.
+
+```ts
+
+public readonly path: string;
+
+```
+
+#### Shard databaseOptions
+
+The Database option config object.
+
+```ts
+
+public readonly databaseOptions: KiteTypes.Database.Options;
+
+```
+
+#### Shard writer
+
+This property is the core functionality of the Shard. This is an instance of the Writer class.
+
+```ts
+
+public readonly writer: Writer<t>;
+
+```
+
+#### Shard capped
+
+This property determines wether or not the Shard has reached its max size as configured in Database.options.autoSharding.maxShardSize(MB). Do not set manually, it is automatically set by Document.autoShard.
+
 ## Writer
+
+### Writer Constructor
+
+Creates a new Writer instance. Class takes a generic for the schema.
+
+```ts
+
+constructor(
+  public readonly path: string, // file path
+  public readonly databaseOptions: KiteTypes.Database.Options // Database.options
+)
+
+```
+
+### Writer Properties
+
+#### Writer path
+
+This is the path to the file which is a Shard of a Document. Data is stored in this file.
+
+```ts
+
+public readonly path: string;
+
+```
+
+#### Writer databaseOptions
+
+The Database option config object.
+
+```ts
+
+public readonly databaseOptions: KiteTypes.Database.Options;
+
+```
+
+#### Writer data
+
+This property contains the contents of the file where data is stored.
+
+```ts
+
+public data: KiteTypes.Database.Schema<t>;
+
+```
+
+#### Writer size
+
+The size of the file, in bytes. Updated on every read and write by Writer.updateSize.
+
+```ts
+
+public size: number;
+
+```
+
+#### Writer sizeMB
+
+The size of the file, in megabytes. Updated on every read and write by Writer.updateSize.
+
+```ts
+
+public sizeMB: number;
+
+```
+
+### Writer Methods
+
+#### Writer write
+
+This method encodes/serializes the Writer.data property using the v8 serialize method, then it writes the encoded/serialized data to the file. This method then calls Writer.updateSize.
+
+```ts
+
+public async write(): Promise<void>;
+
+```
+
+#### Writer read
+
+This method first reads the file then decodes/deserializes it using the v8 deserialize method, then it sets the Writer.data to the decoded data.This method then calls Writer.updateSize.
+
+```ts
+
+public async read(): Promise<void>;
+
+```
+
+#### Writer hasKey
+
+This method checks if Writer.data includes a key. This method calls Writer.read.
+
+```ts
+
+public async hasKey(
+  key: string // key to check
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Writer hasValue
+
+This method checks if Writer.data includes a data value. This method calls Writer.read.
+
+```ts
+
+public async hasValue(
+  dataValue: t // data value to check
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Writer updateSize
+
+This method updates the Writer.size & Writer.sizeMB properties.
+
+```ts
+
+public async updateSize(): Promise<void>;
+
+```
 
 ## CacheManager
 

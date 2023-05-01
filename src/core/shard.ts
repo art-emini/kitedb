@@ -8,10 +8,9 @@ export default class Shard<t> {
   constructor(
     public readonly num: number,
     public readonly path: string,
-    public readonly databaseOptions: KiteTypes.Database.Options,
-    public readonly cacheOptions: KiteTypes.CacheManager.Options
+    public readonly databaseOptions: KiteTypes.Database.Options
   ) {
-    this.writer = new Writer(this.path, databaseOptions, this.cacheOptions);
+    this.writer = new Writer(this.path, databaseOptions);
     this.capped = false;
   }
 }

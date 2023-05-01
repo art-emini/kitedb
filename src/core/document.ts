@@ -89,12 +89,7 @@ export default class Document<t> {
       await writeFile(path, serialize({})); // write blank serialized data
     }
 
-    const shard = new Shard<t>(
-      num,
-      path,
-      this.databaseOptions,
-      this.cacheOptions
-    );
+    const shard = new Shard<t>(num, path, this.databaseOptions);
     this.shards.push(shard);
 
     if (!__auto) {
