@@ -12,5 +12,8 @@
 - Add new Collection methods
   - Add move Document to move a Document to a different Collection
 
+- Debugger
+  - Make sure all methods include some debugging
+
 - Update docs
 - Update readme
