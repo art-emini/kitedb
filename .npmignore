@@ -1,0 +1,15 @@
+.github
+.vscode
+docs
+examples
+global
+node_modules
+scripts
+src
+.eslintrc.json
+.prettierignore
+.prettierrc
+CODE_OF_CONDUCT.md
+SECURITY.md
+todo.md
+tsconfig.json
