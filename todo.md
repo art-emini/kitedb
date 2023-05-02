@@ -13,3 +13,4 @@
   - Add move Document to move a Document to a different Collection
 
 - Update docs
+- Update readme
