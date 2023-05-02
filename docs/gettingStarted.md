@@ -3,8 +3,8 @@
 Welcome to the KiteDB Documentation Getting Started Page!
 
 | [Home](index.md) |
-[Simple Examples](../examples/index.md) |
 [API](api.md) |
+[Simple Examples](examples.md) |
 [Scaling](scaling.md) |
 
 ## Getting Started
@@ -88,7 +88,7 @@ Loading the Database from disk is simple to do and a crucial & required step bef
 // ...
 
 (async () => {
-  // all methods are asynchronous, fort the sake of this example everything will happen in an anonymous async function
+  // all methods are asynchronous, for the sake of this example everything will happen in an anonymous async function
   await db.load(); // loads all collections, documents, and shards from disc
 
 
@@ -164,7 +164,7 @@ const userByAgeProp = await users.searchFaceted('age', 23);
 // gets array of all users above or equal to age of 18
 const usersByAgeSatisfier = await users.searchSatisfies(
   async (item) => {
-    return item.value.age >= 18; // older or equal to 50
+    return item.value.age >= 18; // older or equal to 18
   }
 );
 

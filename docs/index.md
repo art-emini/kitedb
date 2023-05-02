@@ -3,6 +3,6 @@
 Welcome to the KiteDB Documentation Home Page!
 
 | [Getting Started](gettingStarted.md) |
-[Simple Examples](../examples/index.md) |
+[Simple Examples](examples.md) |
 [API](api.md) |
 [Scaling](scaling.md) |

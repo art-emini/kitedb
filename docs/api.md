@@ -4,7 +4,7 @@ Welcome to the KiteDB Documentation API Page!
 
 | [Home](./index.md) |
 [Getting Started](gettingStarted.md) |
-[Simple Examples](../examples/index.md) |
+[Simple Examples](examples.md) |
 [Scaling](scaling.md) |
 
 ## Table of Contents
