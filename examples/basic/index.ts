@@ -89,12 +89,16 @@ const myDB = new KiteDB.Database({
     await myOtherDocument.searchExactMany(['joe', 'dave', 'luke', 'mike'])
   );
 
-  await myOtherDocument.makeImmutable('john');
-  console.log('HIDDEN PROPS:', await myOtherDocument.hiddenProps('john'));
+  // await myOtherDocument.makeImmutable('john');
+  // console.log('HIDDEN PROPS:', await myOtherDocument.hiddenProps('john'));
 
-  await myOtherDocument.modify('john', { name: 'john doe', age: 65 });
+  await myOtherDocument.addIndex('coolPerson', 'john');
 
-  await myOtherDocument.makeMutable('john');
+  console.log('JOHN', await myOtherDocument.searchIndex('coolPerson'));
+  await myOtherDocument.modifyProp('john', 'age', 65);
+  console.log('JOHN', await myOtherDocument.searchIndex('coolPerson')); // test sync of index
+
+  // await myOtherDocument.makeMutable('john');
 
   await myOtherDocument.rename('john', 'john doe');
   console.log(await myOtherDocument.searchExactMany(['john', 'john doe'])); // expect error for finding john as john is renamed to john doe

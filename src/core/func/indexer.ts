@@ -37,6 +37,19 @@ export default class Indexer<t> {
     }
   }
 
+  public modifyProp(
+    index: string,
+    propKey: keyof t,
+    propValue: t[keyof t]
+  ): boolean {
+    if (this.has(index)) {
+      this.index[index].value[propKey] = propValue;
+      return true;
+    } else {
+      return false;
+    }
+  }
+
   public has(index: string): boolean {
     return this.index[index] ? true : false;
   }

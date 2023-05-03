@@ -381,6 +381,89 @@ export default class Document<t> {
     return results;
   }
 
+  public async modifyProp<m extends keyof t>(
+    key: string,
+    propKey: m,
+    propValue: t[m]
+  ): Promise<boolean> {
+    // autoShard
+    await this.autoShard();
+
+    // first check if key exists in any shard
+    const shard = await this.getShardByKey(key); // checks if it is in cache first then if not it calls Shard.writer.read
+
+    if (!shard) {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.modifyProp',
+        `Cannot locate item to modify prop in Document "${this.name}" with key "${key}".`
+      );
+
+      return false; // if it does not exist return false as it fails
+    }
+    // ... exists in shard
+
+    // check if is immutable
+    if (
+      this.databaseOptions.hiddenProps?.enableImmutable &&
+      shard.writer.data[key].__immutable
+    ) {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.modifyProp',
+        `Failed to modify prop of immutable item.`
+      );
+      return false;
+    }
+
+    // modify to shard
+    shard.writer.data[key].value[propKey] = propValue;
+
+    // add modifiedDate hidden prop if enabled
+    if (this.databaseOptions.hiddenProps?.enableModifiedDate) {
+      shard.writer.data[key].__modifiedDate = Date.now();
+    }
+
+    // write shard
+    await shard.writer.write();
+
+    Debugger.log(
+      this.databaseOptions,
+      'Document.modifyProp',
+      `Modified property of item in Document "${this.name}"'s Shard "${shard.num}".`
+    );
+
+    // cache
+    this.cache.modifyProp(key, propKey, propValue);
+
+    // index
+    const index = this.indexer.getIndexByKey(key);
+    if (index) {
+      this.indexer.modifyProp(index, propKey, propValue);
+    }
+
+    return true;
+  }
+
+  public async modifyProps(
+    key: string,
+    props: [keyof t, t[keyof t]][]
+  ): Promise<{ propKey: keyof t; success: boolean }[]> {
+    const res: { propKey: keyof t; success: boolean }[] = [];
+
+    for await (const prop of props) {
+      const propKey = prop[0];
+      const propValue = prop[1];
+      const success = await this.modifyProp(key, propKey, propValue);
+      res.push({
+        propKey,
+        success,
+      });
+    }
+
+    return res;
+  }
+
   public async rename(oldKey: string, newKey: string): Promise<boolean> {
     // autoShard
     await this.autoShard();

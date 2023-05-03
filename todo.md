@@ -5,8 +5,11 @@
     - [x] .index[indexKey], indexKey is a custom key that links to a key-value pair
 - [x] Add new Writer methods
   - [x] Add hiddenProps method to get hiddenProps by key
+- [x] Add new CacheManager methods
+  - [x] Add modifyProp to modify a single prop easily
 - [ ] Add new Document methods
-  - [ ] Add modifyProperty to modify a single property easily
+  - [x] Add modifyProp to modify a single property easily
+  - [x] Add modifyProps to modify a properties easily
   - [ ] Add searchCount which uses a satisfier and counts the results
   - [ ] Add searchSort which sorts data based on a satisfier
   - [x] Add hiddenProps which gets hiddenProps by key, uses direct access to Writer

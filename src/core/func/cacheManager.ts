@@ -83,6 +83,15 @@ export default class CacheManager<t> {
     }
   }
 
+  public modifyProp(key: string, propKey: keyof t, propValue: t[keyof t]) {
+    const item = this.get(key);
+
+    if (item) {
+      this.table[key].value[propKey] = propValue;
+      this.table[key].modified = Date.now();
+    }
+  }
+
   public rename(oldKey: string, newKey: string) {
     if (this.get(oldKey)) {
       delete Object.assign(this.table, {

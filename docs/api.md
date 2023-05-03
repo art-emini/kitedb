@@ -74,6 +74,8 @@ Welcome to the KiteDB Documentation API Page!
       - [Document removeMany](#document-removemany)
       - [Document modify](#document-modify)
       - [Document modifyMany](#document-modifymany)
+      - [Document modifyProp](#document-modifyprop)
+      - [Document modifyProps](#document-modifyprops)
       - [Document rename](#document-rename)
       - [Document modifyAndRename](#document-modifyandrename)
       - [Document keyExists](#document-keyexists)
@@ -127,6 +129,7 @@ Welcome to the KiteDB Documentation API Page!
       - [CacheManager put](#cachemanager-put)
       - [CacheManager delete](#cachemanager-delete)
       - [CacheManager modify](#cachemanager-modify)
+      - [CacheManager modifyProp](#cachemanager-modifyprop)
       - [CacheManager rename](#cachemanager-rename)
       - [CacheManager check](#cachemanager-check)
       - [CacheManager each](#cachemanager-each)
@@ -137,6 +140,7 @@ Welcome to the KiteDB Documentation API Page!
       - [Indexer add](#indexer-add)
       - [Indexer remove](#indexer-remove)
       - [Indexer modify](#indexer-modify)
+      - [Index modifyProp](#index-modifyprop)
       - [Indexer has](#indexer-has)
       - [Indexer get](#indexer-get)
       - [Indexer getByKey](#indexer-getbykey)
@@ -880,6 +884,33 @@ public async modifyMany(
 
 ```
 
+#### Document modifyProp
+
+This method finds a key-value pair, by key, and changes a property.
+
+```ts
+
+public async modifyProp<m extends keyof t>(
+  key: string, // key
+  propKey: m, // property key
+  propValue: t[m] // new value for property to be set
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Document modifyProps
+
+This method finds a key-value pair, by key, and changes an array of properties.
+
+```ts
+
+public async modifyProps(
+  key: string, // key
+  props: [keyof t, t[keyof t]][] // array of arrays which at indexes have: 0: propertyKey, 1: new propertyValue
+): Promise<{ propKey: keyof t; success: boolean }[]> // returns an array of objects that include the propKey & a success boolean
+
+```
+
 #### Document rename
 
 This method renames a key to a new key.
@@ -1294,6 +1325,8 @@ public async updateSize(): Promise<void>;
 
 ## CacheManager
 
+The CacheManager. Controls cache for a document. Automatically syncs cache with additions, modifications, removals, etc.
+
 ### CacheManager Constructor
 
 Creates a new CacheManager instance. Class takes a generic for the schema.
@@ -1422,6 +1455,20 @@ public modify(
 
 ```
 
+#### CacheManager modifyProp
+
+This method gets an entry by key then changes a property value.
+
+```ts
+
+public modifyProp(
+  key: string, // key
+  propKey: keyof t, // prop key
+  propValue: t[keyof t] // new prop value
+): void;
+
+```
+
 #### CacheManager rename
 
 This method renames a key to a new key.
@@ -1463,6 +1510,8 @@ public each(
 ```
 
 ## Indexer
+
+The Indexer. Controls an index for a document. Automatically syncs an index with additions, modifications, removals, etc.
 
 ### Indexer Properties
 
@@ -1520,6 +1569,20 @@ public modify(
     value: t; // data value
   }
 ): boolean; // returns a success boolean
+
+```
+
+#### Index modifyProp
+
+This method modifies an entry's property in the index table.
+
+```ts
+
+public modifyProp(
+  index: string, // index as stored
+  propKey: keyof t, // prop key 
+  propValue: t[keyof t] // new prop value
+): boolean // returns a success boolean
 
 ```
 
