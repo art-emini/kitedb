@@ -12,6 +12,11 @@ const Debugger = {
     // save to trace no matter the options in case dump occurs
     __debuggerTrace.push([`KiteDB.${context} || LOG: `, ...messages]);
 
+    // check if __debuggerTrace reached max
+    if (__debuggerTrace.length >= (options.debugging?.maxTrace || 1000)) {
+      __debuggerTrace.shift();
+    }
+
     if (!options.debugging?.logs) {
       return;
     }
@@ -30,6 +35,11 @@ const Debugger = {
     // save to trace no matter the options in case dump occurs
     __debuggerTrace.push([`KiteDB.${context} || WARN: `, ...messages]);
 
+    // check if __debuggerTrace reached max
+    if (__debuggerTrace.length >= (options.debugging?.maxTrace || 1000)) {
+      __debuggerTrace.shift();
+    }
+
     if (!options.debugging?.warnings) {
       return;
     }
@@ -47,6 +57,11 @@ const Debugger = {
   ) {
     // save to trace no matter the options in case dump occurs
     __debuggerTrace.push([`KiteDB.${context} || ERROR: `, ...messages]);
+
+    // check if __debuggerTrace reached max
+    if (__debuggerTrace.length >= (options.debugging?.maxTrace || 1000)) {
+      __debuggerTrace.shift();
+    }
 
     if (!options.debugging?.errors) {
       return;

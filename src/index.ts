@@ -37,6 +37,7 @@ export namespace KiteTypes {
         logs: boolean;
         warnings: boolean;
         errors: boolean;
+        maxTrace?: number;
       };
 
       backup?: {

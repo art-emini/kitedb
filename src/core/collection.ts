@@ -47,7 +47,7 @@ export default class Collection {
       await doc.shard();
     }
 
-    this.documents.push(doc);
+    this.documents.push(doc as Document<unknown>);
 
     Debugger.log(
       this.databaseOptions,

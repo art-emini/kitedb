@@ -58,6 +58,7 @@ Welcome to the KiteDB Documentation API Page!
       - [Document cacheOptions](#document-cacheoptions)
       - [Document shards](#document-shards)
       - [Document cache](#document-cache)
+      - [Document indexer](#document-indexer)
     - [Document Methods](#document-methods)
       - [Document load](#document-load)
       - [Document autoShard](#document-autoshard)
@@ -73,6 +74,8 @@ Welcome to the KiteDB Documentation API Page!
       - [Document removeMany](#document-removemany)
       - [Document modify](#document-modify)
       - [Document modifyMany](#document-modifymany)
+      - [Document modifyProp](#document-modifyprop)
+      - [Document modifyProps](#document-modifyprops)
       - [Document rename](#document-rename)
       - [Document modifyAndRename](#document-modifyandrename)
       - [Document keyExists](#document-keyexists)
@@ -82,8 +85,13 @@ Welcome to the KiteDB Documentation API Page!
       - [Document searchSatisfies](#document-searchsatisfies)
       - [Document searchKeywords](#document-searchkeywords)
       - [Document searchPattern](#document-searchpattern)
+      - [Document searchIndex](#document-searchindex)
+      - [Document sort](#document-sort)
       - [Document makeImmutable](#document-makeimmutable)
       - [Document makeMutable](#document-makemutable)
+      - [Document hiddenProps](#document-hiddenprops)
+      - [Document addIndex](#document-addindex)
+      - [Document removeIndex](#document-removeindex)
       - [Document each](#document-each)
   - [Shard](#shard)
     - [Shard Constructor](#shard-constructor)
@@ -106,6 +114,7 @@ Welcome to the KiteDB Documentation API Page!
       - [Writer read](#writer-read)
       - [Writer hasKey](#writer-haskey)
       - [Writer hasValue](#writer-hasvalue)
+      - [Writer hiddenProps](#writer-hiddenprops)
       - [Writer updateSize](#writer-updatesize)
   - [CacheManager](#cachemanager)
     - [CacheManager Constructor](#cachemanager-constructor)
@@ -121,9 +130,22 @@ Welcome to the KiteDB Documentation API Page!
       - [CacheManager put](#cachemanager-put)
       - [CacheManager delete](#cachemanager-delete)
       - [CacheManager modify](#cachemanager-modify)
+      - [CacheManager modifyProp](#cachemanager-modifyprop)
       - [CacheManager rename](#cachemanager-rename)
       - [CacheManager check](#cachemanager-check)
       - [CacheManager each](#cachemanager-each)
+  - [Indexer](#indexer)
+    - [Indexer Properties](#indexer-properties)
+      - [Indexer index](#indexer-index)
+    - [Indexer Methods](#indexer-methods)
+      - [Indexer add](#indexer-add)
+      - [Indexer remove](#indexer-remove)
+      - [Indexer modify](#indexer-modify)
+      - [Index modifyProp](#index-modifyprop)
+      - [Indexer has](#indexer-has)
+      - [Indexer get](#indexer-get)
+      - [Indexer getByKey](#indexer-getbykey)
+      - [Indexer getIndexByKey](#indexer-getindexbykey)
   - [Analytics](#analytics)
     - [Analytics Constructor](#analytics-constructor)
     - [Analytics Properties](#analytics-properties)
@@ -231,6 +253,7 @@ export namespace KiteTypes {
         logs: boolean; // enable/disable KiteDB.Misc.Debugger logs
         warnings: boolean; // enable/disable KiteDB.Misc.Debugger warnings
         errors: boolean; // enable/disable KiteDB.Misc.Debugger errors
+        maxTrace?: number; // max logs/warnings/errors saved in the __debuggerTrace array, default: 1000
       };
 
       backup?: {
@@ -292,6 +315,8 @@ export namespace KiteTypes {
 ```
 
 ## Database
+
+The Database class.
 
 ### Database Constructor
 
@@ -465,6 +490,8 @@ public async removeCollections(
 
 ## Collection
 
+The Collection class. Represents a Collection folder on disk, holds Documents.
+
 ### Collection Constructor
 
 Creates a new Collection instance.
@@ -608,6 +635,8 @@ public async removeDocument(
 
 ## Document
 
+The Document class. Represents a Document folder in a Collection folder on disk.
+
 ### Document Constructor
 
 Creates a new Document instance. Class takes a generic for the schema.
@@ -682,6 +711,16 @@ A CacheManager instance for caching.
 ```ts
 
 public cache: CacheManager<t>;
+
+```
+
+#### Document indexer
+
+An Indexer instance for indexing.
+
+```ts
+
+public indexer: Indexer<t>;
 
 ```
 
@@ -853,6 +892,33 @@ public async modifyMany(
 
 ```
 
+#### Document modifyProp
+
+This method finds a key-value pair, by key, and changes a property.
+
+```ts
+
+public async modifyProp<m extends keyof t>(
+  key: string, // key
+  propKey: m, // property key
+  propValue: t[m] // new value for property to be set
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Document modifyProps
+
+This method finds a key-value pair, by key, and changes an array of properties.
+
+```ts
+
+public async modifyProps(
+  key: string, // key
+  props: [keyof t, t[keyof t]][] // array of arrays which at indexes have: 0: propertyKey, 1: new propertyValue
+): Promise<{ propKey: keyof t; success: boolean }[]> // returns an array of objects that include the propKey & a success boolean
+
+```
+
 #### Document rename
 
 This method renames a key to a new key.
@@ -922,9 +988,9 @@ This method searches for value properties and returns those data values.
 
 ```ts
 
-public async searchFaceted(
-  propKey: keyof t, // property to search for
-  value: unknown // what the value of that property must be
+public async searchFaceted<m extends keyof t>(
+  propKey: m, // property to search for
+  value: t[m] // what the value of that property must be
 ): Promise<t[]> // returns an array of data values
 
 ```
@@ -973,6 +1039,30 @@ public async searchPattern(
 
 ```
 
+#### Document searchIndex
+
+This method searches the Indexer.index by exact index.
+
+```ts
+
+public async searchIndex(
+  index: string // index to search by
+): Promise<t | null> // returns data value or null if not found in index
+
+```
+
+#### Document sort
+
+This method gets all data stored in all shards and sorts them based on a passed sorter function.
+
+```ts
+
+public async sort(
+  sorter: (a: t, b: t) => number // sorter function
+): Promise<t[]> // returns a sorted array of all data stored
+
+```
+
 #### Document makeImmutable
 
 This method makes a key-value pair immutable. Only if Database.options.hiddenProps.enableImmutable is truthy.
@@ -993,6 +1083,43 @@ This method makes a key-value pair mutable. Only if Database.options.hiddenProps
 
 public async makeMutable(
   key: string // key to search for an make immutable
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Document hiddenProps
+
+This method returns the hiddenProps of an item by key.
+
+```ts
+
+public async hiddenProps(
+  key: string // key to search for and get its hiddenProps
+): Promise<KiteTypes.Database.HiddenProps | null> // returns hiddenProps if key found or null if key doesn't exist
+
+```
+
+#### Document addIndex
+
+This method uses searchExact to get the data value of a key and uses hiddenProps to get the hiddenProps then adds all of it to Indexer.index.
+
+```ts
+
+public async addIndex(
+  index: string, // index to store as
+  key: string // key to search for to get its value & hidden props
+): Promise<boolean> // returns a success boolean
+
+```
+
+#### Document removeIndex
+
+This method calls Indexer.remove which searches for an index and removes it from Indexer.index.
+
+```ts
+
+public async removeIndex(
+  index: string // index as stored
 ): Promise<boolean> // returns a success boolean
 
 ```
@@ -1020,6 +1147,8 @@ public async each(
 ```
 
 ## Shard
+
+The Shard class. Represents a file shard of a Document.
 
 ### Shard Constructor
 
@@ -1082,6 +1211,8 @@ public readonly writer: Writer<t>;
 This property determines wether or not the Shard has reached its max size as configured in Database.options.autoSharding.maxShardSize(MB). Do not set manually, it is automatically set by Document.autoShard.
 
 ## Writer
+
+The Writer class. Serializes & Writes, Reads & Deserializes data.
 
 ### Writer Constructor
 
@@ -1194,6 +1325,18 @@ public async hasValue(
 
 ```
 
+#### Writer hiddenProps
+
+This method returns the hiddenProps of an item by key.
+
+```ts
+
+public async hiddenProps(
+  key: string // key to search for and get its hiddenProps
+): Promise<KiteTypes.Database.HiddenProps | null> // returns hiddenProps if key found or null if key doesn't exist
+
+```
+
 #### Writer updateSize
 
 This method updates the Writer.size & Writer.sizeMB properties.
@@ -1205,6 +1348,8 @@ public async updateSize(): Promise<void>;
 ```
 
 ## CacheManager
+
+The CacheManager class. Controls cache for a document. Automatically syncs cache with additions, modifications, removals, etc.
 
 ### CacheManager Constructor
 
@@ -1334,6 +1479,20 @@ public modify(
 
 ```
 
+#### CacheManager modifyProp
+
+This method gets an entry by key then changes a property value.
+
+```ts
+
+public modifyProp<m extends keyof t>(
+  key: string, // key
+  propKey: m, // prop key
+  propValue: t[m] // new prop value
+): void;
+
+```
+
 #### CacheManager rename
 
 This method renames a key to a new key.
@@ -1374,9 +1533,137 @@ public each(
 
 ```
 
+## Indexer
+
+The Indexer class. Controls an index for a document. Automatically syncs an index with additions, modifications, removals, etc.
+
+### Indexer Properties
+
+#### Indexer index
+
+The index, an object that stores indexes.
+
+```ts
+
+public index: Record<
+  string,
+  { key: string; value: t; hiddenProps: KiteTypes.Database.HiddenProps }
+>;
+
+```
+
+### Indexer Methods
+
+#### Indexer add
+
+This method adds a key-value pair to the index table.
+
+```ts
+
+public add(
+  index: string, // index to store as
+  key: string, // key of data
+  value: t, // value of data
+): boolean // returns a success boolean
+
+```
+
+#### Indexer remove
+
+This method removes an entry from the index table.
+
+```ts
+
+public remove(
+  index: string // index as stored 
+): boolean // returns a success boolean
+
+```
+
+#### Indexer modify
+
+This method modifies an entry in the index table.
+
+```ts
+
+public modify(
+  index: string, // index as stored
+  newItem: { // new item
+    key: string; // data key
+    value: t; // data value
+  }
+): boolean; // returns a success boolean
+
+```
+
+#### Index modifyProp
+
+This method modifies an entry's property in the index table.
+
+```ts
+
+public modifyProp<m extends keyof t>(
+  index: string, // index as stored
+  propKey: keyof m, // prop key 
+  propValue: t[m] // new prop value
+): boolean // returns a success boolean
+
+```
+
+#### Indexer has
+
+This method checks if an entry by key exists in the index table.
+
+```ts
+
+public has(
+  index: string
+): boolean // returns boolean wether or not entry is in the index table
+
+```
+
+#### Indexer get
+
+This method gets an entry from an index table, if exists.
+
+```ts
+
+public get(
+  index: string
+): { // returns object or null if does not exist in index table
+  key: string; // key of data
+  value: t; // value of data
+} | null
+
+```
+
+#### Indexer getByKey
+
+This method gets a key-value pair by the data key. Uses Indexer.getIndexByKey to find the index.
+
+```ts
+
+public getByKey(
+  key: string // data key
+): { key: string; value: t } | null
+
+```
+
+#### Indexer getIndexByKey
+
+This method gets the index string by the data key.
+
+```ts
+
+public getIndexByKey(
+  key: string // data key
+): string | null  // returns index string or null if not found
+
+```
+
 ## Analytics
 
-Analytics uses the library `node-os-utils`.
+The Analytics class. Analytics uses the library `node-os-utils`.
 
 ### Analytics Constructor
 
