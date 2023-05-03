@@ -674,6 +674,19 @@ export default class Document<t> {
     return (await this.indexer.get(index))?.value || null;
   }
 
+  public async sort(sorter: (a: t, b: t) => number): Promise<t[]> {
+    const all: t[] = [];
+    let res: t[] = [];
+
+    await this.each(async (item) => {
+      all.push(item.value);
+    });
+
+    res = all.sort(sorter);
+
+    return res;
+  }
+
   public async makeImmutable(key: string): Promise<boolean> {
     if (!this.databaseOptions.hiddenProps?.enableImmutable) {
       Debugger.error(

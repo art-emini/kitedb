@@ -7,11 +7,10 @@
   - [x] Add hiddenProps method to get hiddenProps by key
 - [x] Add new CacheManager methods
   - [x] Add modifyProp to modify a single prop easily
-- [ ] Add new Document methods
+- [x] Add new Document methods
   - [x] Add modifyProp to modify a single property easily
   - [x] Add modifyProps to modify a properties easily
-  - [ ] Add searchCount which uses a satisfier and counts the results
-  - [ ] Add searchSort which sorts data based on a satisfier
+  - [x] Add sort which sorts data based on a satisfier
   - [x] Add hiddenProps which gets hiddenProps by key, uses direct access to Writer
   - [x] Add use of new Indexer
     - [x] Add searchIndex which uses an indexKey to find a key-value pair in the Indexer

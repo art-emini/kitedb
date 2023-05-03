@@ -86,6 +86,7 @@ Welcome to the KiteDB Documentation API Page!
       - [Document searchKeywords](#document-searchkeywords)
       - [Document searchPattern](#document-searchpattern)
       - [Document searchIndex](#document-searchindex)
+      - [Document sort](#document-sort)
       - [Document makeImmutable](#document-makeimmutable)
       - [Document makeMutable](#document-makemutable)
       - [Document hiddenProps](#document-hiddenprops)
@@ -1040,6 +1041,18 @@ This method searches the Indexer.index by exact index.
 public async searchIndex(
   index: string // index to search by
 ): Promise<t | null> // returns data value or null if not found in index
+
+```
+
+#### Document sort
+
+This method gets all data stored in all shards and sorts them based on a passed sorter function.
+
+```ts
+
+public async sort(
+  sorter: (a: t, b: t) => number // sorter function
+): Promise<t[]> // returns a sorted array of all data stored
 
 ```
 

@@ -89,6 +89,12 @@ const myDB = new KiteDB.Database({
     await myOtherDocument.searchExactMany(['joe', 'dave', 'luke', 'mike'])
   );
 
+  console.log(
+    await myOtherDocument.sort((a, b) => {
+      return a.age - b.age;
+    })
+  );
+
   // await myOtherDocument.makeImmutable('john');
   // console.log('HIDDEN PROPS:', await myOtherDocument.hiddenProps('john'));
 
