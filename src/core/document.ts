@@ -606,7 +606,10 @@ export default class Document<t> {
     return results;
   }
 
-  public async searchFaceted(propKey: keyof t, value: unknown): Promise<t[]> {
+  public async searchFaceted<m extends keyof t>(
+    propKey: m,
+    value: t[m]
+  ): Promise<t[]> {
     const res: t[] = [];
 
     await this.each(async (item) => {

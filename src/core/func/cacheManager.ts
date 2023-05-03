@@ -83,7 +83,11 @@ export default class CacheManager<t> {
     }
   }
 
-  public modifyProp(key: string, propKey: keyof t, propValue: t[keyof t]) {
+  public modifyProp<m extends keyof t>(
+    key: string,
+    propKey: m,
+    propValue: t[m]
+  ) {
     const item = this.get(key);
 
     if (item) {

@@ -16,11 +16,10 @@
     - [x] Add searchIndex which uses an indexKey to find a key-value pair in the Indexer
     - [x] Add addIndex which adds a key-value pair to the Indexer.index
     - [x] Add removeIndex which removes a key-value pair from the Indexer.index
-- [ ] Add new Collection methods
-  - [ ] Add move Document to move a Document to a different Collection
 
-- [ ] Debugger
-  - [ ] Make sure all methods include some debugging
+- [x] Debugger
+  - [x] Add max to __debuggerTrace
+    - [x] Add KiteDB.Database.Options.debugger.maxTrace
 
 - [ ] Update docs
 - [ ] Update readme

@@ -253,6 +253,7 @@ export namespace KiteTypes {
         logs: boolean; // enable/disable KiteDB.Misc.Debugger logs
         warnings: boolean; // enable/disable KiteDB.Misc.Debugger warnings
         errors: boolean; // enable/disable KiteDB.Misc.Debugger errors
+        maxTrace?: number; // max logs/warnings/errors saved in the __debuggerTrace array, default: 1000
       };
 
       backup?: {
@@ -314,6 +315,8 @@ export namespace KiteTypes {
 ```
 
 ## Database
+
+The Database class.
 
 ### Database Constructor
 
@@ -487,6 +490,8 @@ public async removeCollections(
 
 ## Collection
 
+The Collection class. Represents a Collection folder on disk, holds Documents.
+
 ### Collection Constructor
 
 Creates a new Collection instance.
@@ -629,6 +634,8 @@ public async removeDocument(
 ```
 
 ## Document
+
+The Document class. Represents a Document folder in a Collection folder on disk.
 
 ### Document Constructor
 
@@ -981,9 +988,9 @@ This method searches for value properties and returns those data values.
 
 ```ts
 
-public async searchFaceted(
-  propKey: keyof t, // property to search for
-  value: unknown // what the value of that property must be
+public async searchFaceted<m extends keyof t>(
+  propKey: m, // property to search for
+  value: t[m] // what the value of that property must be
 ): Promise<t[]> // returns an array of data values
 
 ```
@@ -1141,6 +1148,8 @@ public async each(
 
 ## Shard
 
+The Shard class. Represents a file shard of a Document.
+
 ### Shard Constructor
 
 Creates a new Shard instance. Class takes a generic for the schema.
@@ -1202,6 +1211,8 @@ public readonly writer: Writer<t>;
 This property determines wether or not the Shard has reached its max size as configured in Database.options.autoSharding.maxShardSize(MB). Do not set manually, it is automatically set by Document.autoShard.
 
 ## Writer
+
+The Writer class. Serializes & Writes, Reads & Deserializes data.
 
 ### Writer Constructor
 
@@ -1338,7 +1349,7 @@ public async updateSize(): Promise<void>;
 
 ## CacheManager
 
-The CacheManager. Controls cache for a document. Automatically syncs cache with additions, modifications, removals, etc.
+The CacheManager class. Controls cache for a document. Automatically syncs cache with additions, modifications, removals, etc.
 
 ### CacheManager Constructor
 
@@ -1474,10 +1485,10 @@ This method gets an entry by key then changes a property value.
 
 ```ts
 
-public modifyProp(
+public modifyProp<m extends keyof t>(
   key: string, // key
-  propKey: keyof t, // prop key
-  propValue: t[keyof t] // new prop value
+  propKey: m, // prop key
+  propValue: t[m] // new prop value
 ): void;
 
 ```
@@ -1524,7 +1535,7 @@ public each(
 
 ## Indexer
 
-The Indexer. Controls an index for a document. Automatically syncs an index with additions, modifications, removals, etc.
+The Indexer class. Controls an index for a document. Automatically syncs an index with additions, modifications, removals, etc.
 
 ### Indexer Properties
 
@@ -1591,10 +1602,10 @@ This method modifies an entry's property in the index table.
 
 ```ts
 
-public modifyProp(
+public modifyProp<m extends keyof t>(
   index: string, // index as stored
-  propKey: keyof t, // prop key 
-  propValue: t[keyof t] // new prop value
+  propKey: keyof m, // prop key 
+  propValue: t[m] // new prop value
 ): boolean // returns a success boolean
 
 ```
@@ -1652,7 +1663,7 @@ public getIndexByKey(
 
 ## Analytics
 
-Analytics uses the library `node-os-utils`.
+The Analytics class. Analytics uses the library `node-os-utils`.
 
 ### Analytics Constructor
 
