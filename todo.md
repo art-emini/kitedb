@@ -21,5 +21,5 @@
   - [x] Add max to __debuggerTrace
     - [x] Add KiteDB.Database.Options.debugger.maxTrace
 
-- [ ] Update docs
-- [ ] Update readme
+- [x] Update docs
+- [x] Update readme

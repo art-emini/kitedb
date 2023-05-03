@@ -1,4 +1,6 @@
-# KiteDB Documentation // Home
+# ![KiteDB](global/kitedb.png)
+
+## KiteDB Documentation // Home
 
 Welcome to the KiteDB Documentation Home Page!
 

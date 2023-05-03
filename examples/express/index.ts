@@ -1,6 +1,8 @@
 /* 
 
-Super simple ExpressJS server with basic user auth using Crypto
+Super simple ExpressJS server with basic user auth using Crypto.
+
+*this example is not secure, please make sure when you do user auth all req.body is validated before*
 
 SCALABLE WITH PM2 https://pm2.keymetrics.io/
 

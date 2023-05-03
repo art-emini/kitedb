@@ -1,6 +1,6 @@
 # ![KiteDB](global/kitedb.png)
 
-**[*Docs*](#docs)**
+| [**Changelog**](CHANGELOG.md) | [**Docs**](#docs) |
 
 A fast, small, simple, scalable, document-oriented database for NodeJS.
 
@@ -57,6 +57,7 @@ A fast, small, simple, scalable, document-oriented database for NodeJS.
     - Keywords - by included keywords
     - Pattern - by regex key matching
     - Exact - by exact key
+    - Index - by index
 - Special Properties
   - Each piece of data can have special properties
     - __immutable defines if that piece of data is immutable
