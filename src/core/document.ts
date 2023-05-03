@@ -7,11 +7,13 @@ import Shard from './shard';
 import fileDirExists from '../utils/fileDirExists';
 import Debugger from './misc/debugger';
 import CacheManager from './func/cacheManager';
+import Indexer from './func/indexer';
 
 export default class Document<t> {
   public shards: Shard<t>[] = [];
 
   public cache: CacheManager<t>;
+  public indexer: Indexer<t> = new Indexer();
 
   constructor(
     public readonly name: string,
@@ -354,6 +356,15 @@ export default class Document<t> {
     // cache
     this.cache.modify(key, newValue);
 
+    // index
+    const index = this.indexer.getIndexByKey(key);
+    if (index) {
+      this.indexer.modify(index, {
+        key,
+        value: newValue,
+      });
+    }
+
     return true;
   }
 
@@ -423,6 +434,12 @@ export default class Document<t> {
 
     // cache
     this.cache.rename(oldKey, newKey);
+
+    // index
+    const index = this.indexer.getIndexByKey(oldKey);
+    if (index) {
+      this.indexer.index[index].key = newKey;
+    }
 
     return true;
   }
@@ -570,6 +587,10 @@ export default class Document<t> {
     });
   }
 
+  public async searchIndex(index: string): Promise<t | null> {
+    return (await this.indexer.get(index))?.value || null;
+  }
+
   public async makeImmutable(key: string): Promise<boolean> {
     if (!this.databaseOptions.hiddenProps?.enableImmutable) {
       Debugger.error(
@@ -634,7 +655,69 @@ export default class Document<t> {
     return true;
   }
 
+  public async hiddenProps(
+    key: string
+  ): Promise<KiteTypes.Database.HiddenProps | null> {
+    // first check if key exists in any shard
+    const shard = await this.getShardByKey(key); /// checks if it is in cache first then if not it calls Shard.writer.read
+
+    if (!shard) {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.hiddenProps',
+        `Cannot get hiddenProps of key, cannot search key in Document "${this.name}" with key "${key}".`
+      );
+
+      return null; // if it does not exist return null as it fails
+    }
+
+    return await shard.writer.hiddenProps(key);
+  }
+
   // end main methods
+
+  // add to index
+  public async addIndex(index: string, key: string): Promise<boolean> {
+    const item = await this.searchExact(key);
+
+    if (item) {
+      await this.indexer.add(index, key, item);
+      Debugger.log(
+        this.databaseOptions,
+        'Document.addIndex',
+        'Added item to Indexer.index.'
+      );
+      return true;
+    } else {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.addIndex',
+        'Cannot add item to Indexer.index, no item with that key exists.'
+      );
+      return false;
+    }
+  }
+
+  // remove from index
+  public async removeIndex(index: string): Promise<boolean> {
+    const result = await this.indexer.remove(index);
+
+    if (result) {
+      Debugger.log(
+        this.databaseOptions,
+        'Document.removeIndex',
+        'Removed item from Indexer.index.'
+      );
+    } else {
+      Debugger.error(
+        this.databaseOptions,
+        'Document.removeIndex',
+        'Cannot remove item from Indexer.index, no item with that key exists.'
+      );
+    }
+
+    return result;
+  }
 
   // loops thru every piece of data in every shard and if exists in cache it will get it from cache
   public async each(

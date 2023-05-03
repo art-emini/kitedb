@@ -44,6 +44,24 @@ export default class Writer<t> {
     return Object.values(this.data).find((v) => v === dataValue) ? true : false;
   }
 
+  public async hiddenProps(
+    key: string
+  ): Promise<KiteTypes.Database.HiddenProps | null> {
+    if (await this.hasKey(key)) {
+      const immutable = this.data[key].__immutable;
+      const addedDate = this.data[key].__addedDate;
+      const modifiedDate = this.data[key].__modifiedDate;
+
+      return {
+        __immutable: immutable,
+        __addedDate: addedDate,
+        __modifiedDate: modifiedDate,
+      };
+    } else {
+      return null;
+    }
+  }
+
   public async updateSize() {
     const stats = await stat(this.path);
     this.size = stats.size;

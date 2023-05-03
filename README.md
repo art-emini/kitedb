@@ -30,6 +30,11 @@ A fast, small, simple, scalable, document-oriented database for NodeJS.
   - Expiry Date
     - Configurable time
     - Automatically removes old data from cache
+- Indexing
+  - Stores data for quick access whenever
+    - Document.searchIndex
+  - No expiry
+  - Efficient, no reads or writes
 - Safe
   - Backup and Restore
     - Replication

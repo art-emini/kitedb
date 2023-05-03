@@ -90,6 +90,7 @@ const myDB = new KiteDB.Database({
   );
 
   await myOtherDocument.makeImmutable('john');
+  console.log('HIDDEN PROPS:', await myOtherDocument.hiddenProps('john'));
 
   await myOtherDocument.modify('john', { name: 'john doe', age: 65 });
 
