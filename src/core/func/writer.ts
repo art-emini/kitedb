@@ -1,6 +1,7 @@
 import { serialize, deserialize } from 'v8';
 import { writeFile, readFile, stat } from 'fs/promises';
 import { KiteTypes } from '../..';
+import { watchFile } from 'fs';
 
 export default class Writer<t> {
   public data: KiteTypes.Database.Schema<t> = {};
@@ -13,6 +14,10 @@ export default class Writer<t> {
   ) {
     this.size = 0; // default, size set on read & write
     this.sizeMB = 0; // default, size set on read & write
+
+    watchFile(this.path, async () => {
+      await this.read();
+    });
   }
 
   public async write() {
