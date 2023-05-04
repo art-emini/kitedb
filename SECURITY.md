@@ -7,7 +7,7 @@ The current unsupported versions are listed with a :x:
 
 | Version | Supported          |
 | ------- | ------------------ |
-| x.x.x   | :white_check_mark: |
+| 1.1.1>=   | :white_check_mark: |
 
 ## Reporting a Vulnerability
 
